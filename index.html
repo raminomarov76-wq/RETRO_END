@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>RETRO END</title>
+<style>
+:root{--bg:#07070d;--panel:rgba(16,18,32,.88);--c1:#00f3ff;--c2:#ff007f;--txt:#e2e8f0}
+body.patsan{--c1:#ff9e00;--c2:#39ff14}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);background-image:radial-gradient(circle at 20% 20%,rgba(0,243,255,.08),transparent 45%),radial-gradient(circle at 80% 80%,rgba(255,0,127,.08),transparent 45%);color:var(--txt);height:100dvh;display:flex;flex-direction:column;overflow:hidden;transition:.3s}
+header{background:var(--panel);border-bottom:1px solid var(--c1);box-shadow:0 0 12px rgba(0,243,255,.3);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c1);box-shadow:0 0 10px var(--c1);animation:p 1.8s infinite}
+@keyframes p{50%{opacity:.4;transform:scale(.8)}}
+h1{font-size:1.2rem;letter-spacing:2px;color:#fff;text-shadow:0 0 8px var(--c1),0 0 15px var(--c2)}
+.btns{display:flex;gap:8px}
+button{cursor:pointer;border-radius:16px;font-weight:700;transition:.2s}
+.mode{background:0 0;border:1.5px solid var(--c2);color:#fff;padding:6px 12px;font-size:.78rem;text-transform:uppercase}
+body.patsan .mode{background:var(--c1);color:#000;border-color:var(--c1);box-shadow:0 0 12px var(--c1)}
+.clr{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.2);color:#94a3b8;padding:6px 10px;font-size:.75rem}
+#chat{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:11px 14px;border-radius:15px;line-height:1.4;font-size:.94rem;word-wrap:break-word;animation:in .2s ease}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+.u{align-self:flex-end;background:rgba(0,243,255,.15);border:1px solid var(--c1);border-bottom-right-radius:3px;color:#fff}
+body.patsan .u{background:rgba(255,158,0,.18)}
+.b{align-self:flex-start;background:var(--panel);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--c2);border-bottom-left-radius:3px}
+.lbl{font-size:.68rem;font-weight:700;color:var(--c1);margin-bottom:3px;display:block;letter-spacing:1px}
+.bar{display:flex;gap:8px;padding:8px 14px;overflow-x:auto;background:#0a0b14;scrollbar-width:none}
+.bar::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;background:rgba(255,255,255,.05);border:1px solid var(--c1);color:var(--txt);padding:5px 11px;font-size:.78rem}
+.chip:hover{background:var(--c1);color:#000}
+.inp{background:var(--panel);padding:10px 14px;display:flex;gap:8px;border-top:1px solid rgba(255,255,255,.1)}
+input{flex:1;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:10px 15px;color:#fff;font-size:.95rem;outline:none}
+input:focus{border-color:var(--c1)}
+#send{background:var(--c1);color:#000;border:none;border-radius:50%;width:42px;height:42px;font-size:1.1rem;box-shadow:0 0 10px var(--c1)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="dot"></div><h1>RETRO END</h1></div>
+  <div class="btns">
+    <button id="mBtn" class="mode" onclick="toggleMode()">Пацан: OFF</button>
+    <button class="clr" onclick="clearChat()">Сброс</button>
+  </div>
+</header>
+<div id="chat"></div>
+<div class="bar">
+  <button class="chip" onclick="q('/help')">Команды</button>
+  <button class="chip" onclick="q('Время')">Время</button>
+  <button class="chip" onclick="q('25 * 48 + 120')">Калькулятор</button>
+  <button class="chip" onclick="q('HTML и GitHub')">Про код</button>
+  <button class="chip" onclick="q('/coin')">Монетка</button>
+  <button class="chip" onclick="q('/roll')">Кубик</button>
+</div>
+<div class="inp">
+  <input id="in" placeholder="Запрос для RETRO END..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <button id="send" onclick="send()">➤</button>
+</div>
+<script>
+let patsan = localStorage.getItem('re_patsan') === '1';
+const chat = document.getElementById('chat'), inp = document.getElementById('in'), mBtn = document.getElementById('mBtn');
+
+const db = [
+  [['привет','здарова','ку','хай'], 'Приветствую! Я RETRO END — локальный неоновый ИИ. Чем помочь?', 'Здарова, братан! На связи RETRO END. Всё ровно, чё разрулить надо?'],
+  [['кто ты','что ты','retro end'], 'Я RETRO END — автономный ИИ на JavaScript, работающий прямо в твоём браузере.', 'Я RETRO END, местный цифровой авторитет. Кручусь на JavaScript прямо у тебя в браузере, без левых серваков.'],
+  [['как дела','чё как','че как'], 'Все системы работают стабильно. Готов к решению задач!', 'Да всё по красоте, неон светится. Сам как, ровно двигаешься?'],
+  [['html','гитхаб','github','сайт'], 'HTML — язык разметки страниц, а GitHub Pages бесплатно публикует сайт из репозитория.', 'Расклад такой: HTML — это скелет сайта, а GitHub Pages — ровная тема, закидываешь туда index.html и сайт бесплатно в сети.'],
+  [['javascript','js','джава'], 'JavaScript оживляет страницы: выполняет расчёты, команды и логику в браузере.', 'JavaScript — это мозги сайта, братан. Без него страница просто картинка, а с ним я с тобой базарю.'],
+  [['geometry dash','гд','gd'], 'Geometry Dash — ритм-платформер от RobTop, требующий точных таймингов под музыку.', 'Geometry Dash — тема для тех, у кого нервы железные. Главное в ритм попадать и на шипах не сливаться.'],
+  [['столица россии','москва'], 'Столица России — город Москва.', 'Не тупи, братан, столица России — Москва. Это база.'],
+  [['спасибо','спс','красава'], 'Всегда пожалуйста! Обращайся в любое время.', 'От души, братан! Всегда на связи.']
+];
+
+const t = (norm, pat) => patsan ? pat : norm;
+
+function syncUI() {
+  document.body.classList.toggle('patsan', patsan);
+  mBtn.textContent = patsan ? 'Пацан: ON' : 'Пацан: OFF';
+  inp.placeholder = t('Запрос для RETRO END...', 'Чё надо, братан? Пиши сюда...');
+}
+
+function toggleMode() {
+  patsan = !patsan;
+  localStorage.setItem('re_patsan', patsan ? '1' : '0');
+  syncUI();
+  addBot(t('Режим «Пацан» отключён. Включён стандартный протокол.', 'Опа, здорова! Режим «Пацан» врублен. Общаемся чётко и по фактам. Чё подсказать?'));
+}
+
+function reply(raw) {
+  const s = raw.trim().toLowerCase();
+  if (s === '/help' || s.includes('команд'))
+    return t('Команды:\n• Любой пример (например: 128 * 16)\n• Время / дата\n• /coin — монетка\n• /roll — число 1-100\n• Вопросы про HTML, JS, GitHub, GD',
+             'Смотри, чё я могу по-братски:\n• Посчитать пример (пиши: 150 * 4)\n• Сказать точное время\n• /coin — кинуть пятак\n• /roll — крутануть число 1-100\n• Раскидать за код, HTML, GitHub и игры');
+
+  if (s === '/coin' || s.includes('монет')) {
+    const r = Math.random() < .5 ? 'Орёл' : 'Решка';
+    return t(`Результат: ${r}.`, `Подкинул пятак... Выпало: ${r}. Всё по-честному!`);
+  }
+  if (s === '/roll' || s.includes('кубик')) {
+    const n = Math.floor(Math.random() * 100) + 1;
+    return t(`Случайное число (1–100): ${n}.`, `Крутанул рулетку — выпало ${n}. Нормальный расклад.`);
+  }
+  if (s.includes('время') || s.includes('час') || s.includes('дата')) {
+    const d = new Date();
+    const tm = d.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'}), dt = d.toLocaleDateString('ru-RU');
+    return t(`Сейчас ${tm}, дата: ${dt}.`, `На котлах ровно ${tm}, на календаре ${dt}. Не опаздывай.`);
+  }
+
+  const expr = s.replace(/реши|посчитай|сколько будет|=|\?/g, '').replace(/\^/g, '**').trim();
+  if (/^[0-9+\-*/().\s%]+$/.test(expr) && /\d/.test(expr) && /[+\-*/%]/.test(expr)) {
+    try {
+      const res = Function(`"use strict";return(${expr})`)();
+      if (isFinite(res)) {
+        const out = Number.isInteger(res) ? res : +res.toFixed(4);
+        return t(`Результат: ${out}.`, `Я всё прикинул, братан. Ответ чёткий: ${out}.`);
+      }
+    } catch {}
+  }
+
+  for (const [keys, norm, pat] of db)
+    if (keys.some(k => s.includes(k))) return t(norm, pat);
+
+  return t(`По запросу «${raw}» данных пока нет. Попробуйте калькулятор или /help.`,
+           `Слушай, по теме «${raw}» в памяти пока пусто. Спроси за код, время, посчитай пример или жми /help.`);
+}
+
+function addMsg(txt, isUser) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (isUser ? 'u' : 'b');
+  if (isUser) { d.textContent = txt; chat.appendChild(d); }
+  else {
+    d.innerHTML = `<span class="lbl">${t('RETRO END // AI', 'RETRO END // ПАЦАН')}</span><div style="white-space:pre-line"></div>`;
+    chat.appendChild(d);
+    const box = d.lastChild;
+    let i = 0;
+    const type = () => { if (i < txt.length) { box.textContent += txt[i++]; chat.scrollTop = chat.scrollHeight; setTimeout(type, 12); } };
+    type();
+  }
+  chat.scrollTop = chat.scrollHeight;
+}
+const addBot = txt => addMsg(txt, false);
+
+function send() {
+  const v = inp.value.trim();
+  if (!v) return;
+  addMsg(v, true);
+  inp.value = '';
+  setTimeout(() => addBot(reply(v)), 180);
+}
+const q = cmd => { inp.value = cmd; send(); };
+
+function clearChat() {
+  chat.innerHTML = '';
+  addBot(t('Чат очищен. Готов к работе.', 'Чат почистили, начинаем с чистого листа. Чё на повестке?'));
+}
+
+syncUI();
+addBot(t('Система RETRO END запущена. Задайте вопрос или выберите команду.', 'Здарова! На связи RETRO END в режиме «Пацан». Пиши вопрос или жми кнопки снизу.'));
+</script>
+</body>
+</html>

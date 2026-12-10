@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RETRO END 2.0</title>
+<title>RETRO END 3.0</title>
 <style>
 :root{--bg:#06060c;--p:rgba(15,17,30,.92);--c1:#00f3ff;--c2:#ff007f;--t:#e2e8f0}
 body.m{--c1:#00ff66;--c2:#00b8ff}body.u{--c1:#c084fc;--c2:#f43f5e}body.r{--c1:#ff2a2a;--c2:#ff9e00}body.g{--c1:#ffd700;--c2:#00f3ff}body.pat{--c1:#ff9e00;--c2:#39ff14}
@@ -23,7 +23,7 @@ body.pat .mode{background:var(--c1);color:#000;border-color:var(--c1);box-shadow
 #set.open{display:flex}
 .cd{width:24px;height:24px;border-radius:50%;border:2px solid #fff;cursor:pointer}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.4;font-size:.92rem;word-wrap:break-word;animation:in .18s}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.42;font-size:.92rem;word-wrap:break-word;animation:in .18s}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
 .um{align-self:flex-end;background:rgba(0,243,255,.14);border:1px solid var(--c1);border-bottom-right-radius:3px;color:#fff}
 body.pat .um{background:rgba(255,158,0,.17)}
@@ -32,7 +32,7 @@ body.pat .um{background:rgba(255,158,0,.17)}
 .cw{margin-top:7px;background:#030408;border:1px solid var(--c1);border-radius:9px;overflow:hidden}
 .ct{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);padding:4px 9px;font-size:.7rem;color:var(--c1)}
 .cp{background:var(--c1);color:#000;border:none;padding:2px 8px;border-radius:7px;font-size:.68rem}
-pre{padding:9px;overflow-x:auto;font:0.82rem/1.35 monospace;color:#a5f3fc}
+pre{padding:9px;overflow-x:auto;font:.82rem/1.35 monospace;color:#a5f3fc}
 .bar{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;background:#090a12;scrollbar-width:none}
 .bar::-webkit-scrollbar{display:none}
 .chip{white-space:nowrap;background:rgba(255,255,255,.05);border:1px solid var(--c1);color:var(--t);padding:4px 10px;font-size:.75rem}
@@ -60,18 +60,19 @@ input:focus{border-color:var(--c1)}
 </div></div>
 <div id="chat"></div>
 <div class="bar">
-  <button class="chip" onclick="q('/help')">Команды</button>
-  <button class="chip" onclick="q('python игра')">Python: Игра</button>
-  <button class="chip" onclick="q('python калькулятор')">Python: Кальк</button>
-  <button class="chip" onclick="q('20% от 850 + (15*4)^2')">Пример</button>
-  <button class="chip" onclick="q('факт')">Факт</button>
+  <button class="chip" onclick="q('/help')">Что умеешь</button>
+  <button class="chip" onclick="q('Кто такой Альберт Эйнштейн?')">Кто такой...</button>
+  <button class="chip" onclick="q('Что такое чёрная дыра?')">Что такое...</button>
+  <button class="chip" onclick="q('python игра')">Код Python</button>
+  <button class="chip" onclick="q('15% от 4200 + sqrt(256)')">Пример</button>
 </div>
 <div class="inp">
-  <input id="in" placeholder="Вопрос, пример или код..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <input id="in" placeholder="Спроси о чём угодно, дай пример или код..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
   <button id="send" onclick="send()">➤</button>
 </div>
 <script>
 let pat=localStorage.getItem('re_p')==='1',th=localStorage.getItem('re_t')||'';
+let mem=JSON.parse(localStorage.getItem('re_mem')||'{}');
 const $=id=>document.getElementById(id),chat=$('chat'),inp=$('in'),mBtn=$('mBtn'),set=$('set');
 const t=(n,p)=>pat?p:n;
 
@@ -81,30 +82,22 @@ const py=[
   [['парол','генератор'],'Генератор паролей','import random,string\nc=string.ascii_letters+string.digits+"!@#$%"\nprint("".join(random.choice(c) for _ in range(int(input("Длина: ")))))'],
   [['красн','цвет','текст'],'Красный текст','print("\\033[91mКрасный текст!\\033[0m")'],
   [['таймер','секунд'],'Таймер','import time\nfor i in range(int(input("Сек: ")),0,-1):print(i);time.sleep(1)\nprint("Стоп!")'],
+  [['кликер','счетчик'],'Счётчик кликов','n=0\nwhile input("Жми Enter (q-выход): ")!="q":\n n+=1;print("Кликов:",n)'],
   [['рандом','кубик','монет'],'Рандом','import random\nprint("Кубик:",random.randint(1,6),"| Монета:",random.choice(["Орёл","Решка"]))']
 ];
 
 const db=[
-  [['привет','здарова','ку','хай'],'Привет! Я RETRO END 2.0. Решаю любые примеры, отвечаю на вопросы и пишу код на Python.','Здарова, братан! RETRO END на связи. Считаю любые примеры и накидываю код на питоне.'],
-  [['кто ты','что ты','умеешь'],'Я автономный ИИ RETRO END: считаю сложные выражения, пишу код на Python и отвечаю на вопросы.','Я RETRO END, карманный цифровой мозг. Могу пример разрулить и код на питоне выдать.'],
-  [['как дела','чё как','че как'],'Системы в норме, готов к работе!','Всё чётко, неон горит. Сам как?'],
-  [['космос','солнц','земл','луна','планет'],'В Солнечной системе 8 планет. Земля движется вокруг Солнца со скоростью ~30 км/с, свет идёт до нас 8 мин 20 сек.','Планет у нас 8, Земля летит 30 км/с, а свет от Солнца долетает за 8 минут с копейками.'],
-  [['динозавр','истор'],'Динозавры вымерли около 66 млн лет назад после падения гигантского астероида.','Динозавры свалили 66 лямов лет назад после прилёта здорового астероида.'],
-  [['мозг','сердц','тело','человек'],'Мозг человека содержит ~86 млрд нейронов, а сердце перекачивает ~7000 литров крови в сутки.','В башке 86 млрд нейронов, а мотор за сутки гоняет 7 тысяч литров крови.'],
-  [['скорость света','физик'],'Скорость света в вакууме — 299 792 458 м/с. Это предел скорости во Вселенной.','Свет летит почти 300 тысяч км/с — быстрее ничего во Вселенной нет.'],
-  [['океан','марианск'],'Глубина Марианской впадины в Тихом океане достигает 10 994 метров.','Самое дно Земли — Марианская впадина, почти 11 км под воду.'],
-  [['geometry dash','гд','gd'],'Geometry Dash — ритм-платформер от RobTop со сложностями от Auto до Extreme Demon.','Geometry Dash — игра для стальных нервов. Главное в тайминги попадать.'],
-  [['minecraft','майнкрафт'],'Minecraft создан Маркусом Перссоном (Notch) в 2009 году и стал самой продаваемой игрой в мире.','Майнкрафт создал Нотч в 2009 году — классика на все времена.'],
-  [['html','css','js','гитхаб','github'],'HTML — структура сайта, CSS — стиль, JS — логика, а GitHub Pages бесплатно публикует сайт.','HTML — скелет, CSS — неон, JS — мозги, а GitHub Pages всё бесплатно в сеть выкладывает.'],
+  [['привет','здарова','ку','хай'],'Привет! Я RETRO END 3.0. Отвечаю на любые вопросы (через базу и Википедию), решаю примеры и пишу код на Python.','Здарова, братан! RETRO END 3.0 на связи. Теперь я шарю почти за всё — спрашивай любой вопрос, пример или код!'],
+  [['кто ты','что ты','умеешь'],'Я ИИ RETRO END 3.0: ищу ответы на любые вопросы, запоминаю новые факты, решаю сложные примеры и генерирую код на Python.','Я RETRO END 3.0 — прокачанный цифровой мозг. Знаю ответы на вопросы, умею учиться, считаю примеры и пишу код на питоне.'],
+  [['как дела','чё как','че как'],'Всё работает на полную мощность! Чем помочь?','Всё по красоте, процессор летает. Сам как?'],
   [['шутк','анекдот'],'Программист ставит на ночь два стакана: с водой — если захочет пить, и пустой — если не захочет.','Заходит бесконечное число математиков в бар: первый просит кружку, второй полкружки, третий четверть... Бармен наливает две и говорит: «Знаю я вас».'],
-  [['факт','интересн'],'У осьминога три сердца, девять мозгов и голубая кровь.','Держи факт: у осьминога три сердца и голубая кровь.'],
-  [['спасибо','спс','красава'],'Всегда рад помочь!','От души, братан! Обращайся.']
+  [['спасибо','спс','красава'],'Всегда пожалуйста! Обращайся.','От души, братан! Всегда на связи.']
 ];
 
 function sync(){
   document.body.className=[th,pat?'pat':''].filter(Boolean).join(' ');
   mBtn.textContent=pat?'Пацан: ON':'Пацан: OFF';
-  inp.placeholder=t('Вопрос, пример или код...','Чё надо, братан? Вопрос, пример или код...');
+  inp.placeholder=t('Спроси о чём угодно, дай пример или код...','Чё интересует, братан? Спрашивай всё...');
 }
 function setTh(x){th=x;localStorage.setItem('re_t',x);sync();}
 function togMode(){pat=!pat;localStorage.setItem('re_p',pat?'1':'0');sync();bot(t('Режим «Пацан» выключен.','Опа, режим «Пацан» в деле! Общаемся по фактам.'));}
@@ -121,27 +114,69 @@ function math(raw){
   return null;
 }
 
-function reply(raw){
+async function askWiki(query){
+  let clean=query.replace(/[?!.,]/g,'').replace(/^(кто такой|кто такая|кто такие|что такое|что означает|расскажи про|расскажи о|где находится|когда появился|почему|зачем|как работает|как сделать)\s+/i,'').trim();
+  if(clean.length<2)return null;
+  try{
+    const sr=await fetch(`https://wikipedia.org{encodeURIComponent(clean)}&format=json&origin=*`);
+    const sd=await sr.json();
+    if(!sd.query||!sd.query.search.length)return null;
+    const title=sd.query.search[0].title;
+    const sum=await fetch(`https://wikipedia.org{encodeURIComponent(title)}`);
+    const data=await sum.json();
+    if(data.extract&&data.extract.length>20){
+      let txt=data.extract.split('. ').slice(0,3).join('. ');
+      if(!txt.endsWith('.'))txt+='.';
+      return txt;
+    }
+  }catch{}
+  return null;
+}
+
+async function reply(raw){
   const s=raw.trim().toLowerCase();
-  if(s==='/help'||s.includes('команд'))
-    return{t:t('Возможности:\n• Примеры: 20% от 850 + (15*4)^2, sqrt(144)\n• Python с копированием: напишите «python игра / калькулятор / пароль / таймер / красный текст»\n• Вопросы про космос, науку, игры, факты, время\n• Смена цвета в ⚙ сверху',
-               'Чё умею:\n• Любые примеры (проценты, степени, корни)\n• Код на Python с кнопкой копирования (пиши: python игра / пароль / калькулятор)\n• Базар за космос, игры, факты и время\n• Смена цвета неона через ⚙ сверху')};
-  if(s.includes('python')||s.includes('питон')||s.includes('код')){
-    const f=py.find(x=>x[0].some(k=>s.includes(k)))||py[0];
-    return{t:t(`Готово (${f[1]}):`,`Держи код (${f[1]}), жми «Копировать»:`),c:f[2]};
+
+  if(s.startsWith('запомни:')||s.startsWith('учи:')){
+    const body=raw.slice(raw.indexOf(':')+1).split('=');
+    if(body.length>=2){
+      const k=body[0].trim().toLowerCase(),v=body.slice(1).join('=').trim();
+      mem[k]=v;localStorage.setItem('re_mem',JSON.stringify(mem));
+      return{t:t(`Запомнил! На вопрос «${k}» я теперь отвечу: «${v}».`,`Записал в память, братан: «${k}» = «${v}». Не забуду!`)};
+    }
+    return{t:t('Формат обучения: запомни: вопрос = ответ','Пиши так: запомни: вопрос = ответ')};
   }
-  if(s.includes('время')||s.includes('час')||s.includes('дата')){
+
+  for(const k in mem)if(s.includes(k))return{t:t(mem[k],`Ты сам мне это задвигал, братан: ${mem[k]}`)};
+
+  if(s==='/help'||s.includes('команд'))
+    return{t:t('Что умеет RETRO END 3.0:\n• Отвечать почти на любые вопросы (поиск по энциклопедии)\n• Решать любые примеры: 15% от 4200 + sqrt(256)\n• Писать Python с копированием: «python игра / калькулятор / пароль / таймер / кликер»\n• Обучаться: напиши «запомни: вопрос = ответ»\n• Менять цвета в ⚙ сверху',
+               'Смотри чё умею:\n• Отвечать почти на любой вопрос (сам лезу в базу знаний)\n• Считать любые примеры со степенями, корнями и процентами\n• Выдавать код на Python с кнопкой копирования\n• Запоминать твои фразы: «запомни: вопрос = ответ»\n• Менять неон в ⚙ сверху')};
+
+  if(s.includes('python')||s.includes('питон')||s.includes('код на')){
+    const f=py.find(x=>x[0].some(k=>s.includes(k)))||py[0];
+    return{t:t(`Готово (${f[1]}):`,`Держи чёткий код (${f[1]}), жми «Копировать»:`),c:f[2]};
+  }
+
+  if(s.includes('время')||s.includes('который час')||s.includes('дата')){
     const d=new Date(),tm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dt=d.toLocaleDateString('ru-RU');
     return{t:t(`Сейчас ${tm}, дата: ${dt}.`,`На котлах ${tm}, на календаре ${dt}.`)};
   }
+
   const mr=math(raw);
   if(mr!==null)return{t:t(`Ответ: ${mr}`,`Прикинул, братан. Ответ чёткий: ${mr}`)};
+
   for(const[ks,n,p]of db)if(ks.some(k=>s.includes(k)))return{t:t(n,p)};
-  if(s.includes('или')){
-    const p=raw.replace(/\?/g,'').split(/или/i);
+
+  if(s.includes(' или ')){
+    const p=raw.replace(/\?/g,'').split(/\s+или\s+/i);
     if(p.length>=2)return{t:t(`Я бы выбрал: «${p[Math.floor(Math.random()*p.length)].trim()}».`,`По-братски бери «${p[Math.floor(Math.random()*p.length)].trim()}» — не прогадаешь.`)};
   }
-  return{t:t(`По теме «${raw}» данных пока нет. Попробуйте пример, запрос кода на Python или /help.`,`По теме «${raw}» пока пусто, но я могу посчитать пример или накидать код на питоне (/help).`)};
+
+  const wiki=await askWiki(raw);
+  if(wiki)return{t:t(wiki,`Расклад такой, братан: ${wiki}`)};
+
+  return{t:t(`Не нашёл точного ответа по «${raw}». Попробуйте переформулировать вопрос короче или научите меня через «запомни: вопрос = ответ».`,
+             `По теме «${raw}» даже в сети тишина, братан. Попробуй спросить попроще или научи меня: «запомни: вопрос = ответ».`)};
 }
 
 function cp(b){navigator.clipboard.writeText(b.parentElement.nextElementSibling.textContent);b.textContent='Скопировано!';setTimeout(()=>b.textContent='Копировать',1400);}
@@ -155,7 +190,7 @@ function add(o,u){
     chat.appendChild(d);
     const box=d.children[1];let i=0;
     const tp=()=>{
-      if(i<o.t.length){box.textContent+=o.t[i++];chat.scrollTop=chat.scrollHeight;setTimeout(tp,9);}
+      if(i<o.t.length){box.textContent+=o.t[i++];chat.scrollTop=chat.scrollHeight;setTimeout(tp,8);}
       else if(o.c){
         const w=document.createElement('div');w.className='cw';
         w.innerHTML=`<div class="ct"><span>PYTHON</span><button class="cp" onclick="cp(this)">Копировать</button></div><pre></pre>`;
@@ -166,12 +201,19 @@ function add(o,u){
   chat.scrollTop=chat.scrollHeight;
 }
 const bot=txt=>add({t:txt},0);
-function send(){const v=inp.value.trim();if(!v)return;add(v,1);inp.value='';setTimeout(()=>add(reply(v),0),120);}
+
+async function send(){
+  const v=inp.value.trim();if(!v)return;
+  add(v,1);inp.value='';
+  const res=await reply(v);
+  add(res,0);
+}
 const q=c=>{inp.value=c;send();};
 function clr(){chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.'));}
 
 sync();
-bot(t('RETRO END 2.0 готов! Решаю примеры, пишу Python с копированием, цвета в ⚙.','Здарова! RETRO END 2.0 в деле. Считаю примеры, пишу питон с копированием, цвета в ⚙.'));
+bot(t('RETRO END 3.0 готов! Теперь я отвечаю на любые вопросы через базу знаний, решаю примеры, учусь и пишу код на Python.',
+      'Здарова! RETRO END 3.0 прокачан. Теперь шарю почти за любую тему, считаю примеры, учусь твоим фразам и пишу питон с копированием.'));
 </script>
 </body>
 </html>

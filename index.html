@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RETRO END 5.0</title>
+<title>RETRO END 6.0</title>
 <style>
 :root{--bg:#06060c;--p:rgba(15,17,30,.92);--c1:#00f3ff;--c2:#ff007f;--t:#e2e8f0}
 body.m{--c1:#00ff66;--c2:#00b8ff}body.u{--c1:#c084fc;--c2:#f43f5e}body.r{--c1:#ff2a2a;--c2:#ff9e00}body.g{--c1:#ffd700;--c2:#00f3ff}
@@ -72,97 +72,23 @@ input:focus{border-color:var(--c1)}
 <div class="bar">
   <button class="chip" onclick="q('свой ии на python')">Свой ИИ (Python)</button>
   <button class="chip" onclick="q('/help')">Команды</button>
-  <button class="chip" onclick="q('Как дела? Чем занимаешься?')">Поболтать</button>
+  <button class="chip" onclick="q('пиривет как дила')">Тест опечаток</button>
   <button class="chip" onclick="q('Что такое квантовый компьютер?')">Что такое...</button>
   <button class="chip" onclick="q('15% от 4200 + sqrt(256)')">Пример</button>
 </div>
 <div class="inp">
-  <input id="in" placeholder="Напиши что-нибудь..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <input id="in" placeholder="Пиши даже с опечатками..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
   <button id="send" onclick="send()">➤</button>
 </div>
 <script>
 let mode=localStorage.getItem('re_m')||'ai',th=localStorage.getItem('re_t')||'',src=localStorage.getItem('re_s')||'cascade';
-let mem=JSON.parse(localStorage.getItem('re_mem')||'{}');
+let mem=JSON.parse(localStorage.getItem('re_mem')||'{}'),jsonDb=[];
 const $=id=>document.getElementById(id),chat=$('chat'),inp=$('in'),mBtn=$('mBtn'),set=$('set');
 const t=(a,p,h)=>mode==='pat'?p:mode==='hum'?h:a;
 
-const customAI=`import json, os, random, difflib
+fetch('brain.json').then(r=>r.json()).then(d=>{jsonDb=d;}).catch(()=>{});
 
-FILE_NAME = "ai_brain.json"
-C_RESET, C_CYAN, C_GREEN, C_YELLOW, C_RED, C_PURPLE = "\\033[0m", "\\033[96m", "\\033[92m", "\\033[93m", "\\033[91m", "\\033[95m"
-
-def load_brain():
-    if os.path.exists(FILE_NAME):
-        try:
-            with open(FILE_NAME, "r", encoding="utf-8") as f: return json.load(f)
-        except Exception: pass
-    return {"name": "Нейросеть", "memory": {}}
-
-def save_brain(data):
-    with open(FILE_NAME, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=2)
-
-def show_help():
-    print(f"\\n{C_YELLOW}--- СПРАВКА ПО КОМАНДАМ ---{C_RESET}")
-    for c, d in [("/help","меню"),("/name","имя ИИ"),("/teach","обучить"),("/gen","случайная фраза"),("/stats","статистика"),("/exit","выход")]:
-        print(f"{C_CYAN}{c:7}{C_RESET} - {d}")
-    print(f"{C_RED}/reset {C_RESET} - полный сброс\\n")
-
-def generate_phrase(memory):
-    words = [w for ans_list in memory.values() for ans in ans_list for w in ans.split()]
-    if len(words) < 3: return None
-    return " ".join(random.sample(words, random.randint(2, min(7, len(words))))).capitalize()
-
-def get_reply(memory, user_text):
-    if not memory: return None
-    if user_text in memory: return random.choice(memory[user_text])
-    m = difflib.get_close_matches(user_text, memory.keys(), n=1, cutoff=0.6)
-    return random.choice(memory[m[0]]) if m else None
-
-def main():
-    os.system("")
-    brain = load_brain()
-    print(f"{C_PURPLE}{'='*34}\\n   ИГРА: СОЗДАЙ СВОЮ НЕЙРОСЕТЬ\\n{'='*34}{C_RESET}")
-    print(f"Активный ИИ: {C_GREEN}{brain['name']}{C_RESET} | Введи {C_CYAN}/help{C_RESET}\\n")
-    while True:
-        try: raw_input = input(f"{C_CYAN}Ты:{C_RESET} ").strip()
-        except (KeyboardInterrupt, EOFError): break
-        if not raw_input: continue
-        cmd = raw_input.lower()
-        if cmd == "/exit": print(f"{C_GREEN}{brain['name']}:{C_RESET} До встречи!"); break
-        elif cmd == "/help": show_help()
-        elif cmd == "/name":
-            n = input(f"{C_YELLOW}Новое имя:{C_RESET} ").strip()
-            if n: brain["name"] = n; save_brain(brain); print(f"Теперь имя: {C_GREEN}{n}{C_RESET}\\n")
-        elif cmd == "/teach":
-            q = input(f"{C_YELLOW}Фраза:{C_RESET} ").strip().lower()
-            a = input(f"{C_YELLOW}Ответ:{C_RESET} ").strip()
-            if q and a:
-                brain["memory"].setdefault(q, [])
-                if a not in brain["memory"][q]: brain["memory"][q].append(a); save_brain(brain)
-                print(f"{C_GREEN}{brain['name']}:{C_RESET} Запомнил!\\n")
-        elif cmd == "/gen":
-            p = generate_phrase(brain["memory"])
-            print(f"{C_PURPLE}{brain['name']}:{C_RESET} {p}\\n" if p else f"{C_RED}Мало слов в памяти!{C_RESET}\\n")
-        elif cmd == "/stats":
-            m = brain["memory"]
-            print(f"Тем: {len(m)} | Ответов: {sum(len(v) for v in m.values())} | Слов: {sum(len(a.split()) for v in m.values() for a in v)}\\n")
-        elif cmd == "/reset":
-            if input(f"{C_RED}Удалить всё? (да/нет):{C_RESET} ").strip().lower() == "да":
-                if os.path.exists(FILE_NAME): os.remove(FILE_NAME)
-                brain = {"name": "Нейросеть", "memory": {}}; print("Сброшено!\\n")
-        else:
-            r = get_reply(brain["memory"], cmd)
-            if r: print(f"{C_GREEN}{brain['name']}:{C_RESET} {r}\\n")
-            else:
-                g = generate_phrase(brain["memory"])
-                if g and random.random() < 0.5: print(f"{C_PURPLE}{brain['name']}:{C_RESET} {g} {C_YELLOW}(сгенерировано){C_RESET}\\n")
-                else:
-                    print(f"{C_GREEN}{brain['name']}:{C_RESET} Не знаю ответа.")
-                    if input(f"{C_YELLOW}Научить сейчас? (да/нет):{C_RESET} ").strip().lower() == "да":
-                        a = input(f"{C_YELLOW}Ответ:{C_RESET} ").strip()
-                        if a: brain["memory"][cmd] = [a]; save_brain(brain); print("Записал!\\n")
-
-if __name__ == "__main__": main()`;
+const customAI='import json, os, random, difflib\n\nFILE_NAME = "ai_brain.json"\nC_RESET, C_CYAN, C_GREEN, C_YELLOW, C_RED, C_PURPLE = "\\033[0m", "\\033[96m", "\\033[92m", "\\033[93m", "\\033[91m", "\\033[95m"\n\ndef load_brain():\n    if os.path.exists(FILE_NAME):\n        try:\n            with open(FILE_NAME, "r", encoding="utf-8") as f: return json.load(f)\n        except Exception: pass\n    return {"name": "Нейросеть", "memory": {}}\n\ndef save_brain(data):\n    with open(FILE_NAME, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=2)\n\ndef show_help():\n    print(f"\\n{C_YELLOW}--- СПРАВКА ПО КОМАНДАМ ---{C_RESET}")\n    for c, d in [("/help","меню"),("/name","имя ИИ"),("/teach","обучить"),("/gen","случайная фраза"),("/stats","статистика"),("/exit","выход")]:\n        print(f"{C_CYAN}{c:7}{C_RESET} - {d}")\n    print(f"{C_RED}/reset {C_RESET} - полный сброс\\n")\n\ndef generate_phrase(memory):\n    words = [w for ans_list in memory.values() for ans in ans_list for w in ans.split()]\n    if len(words) < 3: return None\n    return " ".join(random.sample(words, random.randint(2, min(7, len(words))))).capitalize()\n\ndef get_reply(memory, user_text):\n    if not memory: return None\n    if user_text in memory: return random.choice(memory[user_text])\n    m = difflib.get_close_matches(user_text, memory.keys(), n=1, cutoff=0.6)\n    return random.choice(memory[m[0]]) if m else None\n\ndef main():\n    os.system("")\n    brain = load_brain()\n    print(f"{C_PURPLE}{'='*34}\\n   ИГРА: СОЗДАЙ СВОЮ НЕЙРОСЕТЬ\\n{'='*34}{C_RESET}")\n    print(f"Активный ИИ: {C_GREEN}{brain[\'name\']}{C_RESET} | Введи {C_CYAN}/help{C_RESET}\\n")\n    while True:\n        try: raw_input = input(f"{C_CYAN}Ты:{C_RESET} ").strip()\n        except (KeyboardInterrupt, EOFError): break\n        if not raw_input: continue\n        cmd = raw_input.lower()\n        if cmd == "/exit": print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} До встречи!"); break\n        elif cmd == "/help": show_help()\n        elif cmd == "/name":\n            n = input(f"{C_YELLOW}Новое имя:{C_RESET} ").strip()\n            if n: brain["name"] = n; save_brain(brain); print(f"Теперь имя: {C_GREEN}{n}{C_RESET}\\n")\n        elif cmd == "/teach":\n            q = input(f"{C_YELLOW}Фраза:{C_RESET} ").strip().lower()\n            a = input(f"{C_YELLOW}Ответ:{C_RESET} ").strip()\n            if q and a:\n                brain["memory"].setdefault(q, [])\n                if a not in brain["memory"][q]: brain["memory"][q].append(a); save_brain(brain)\n                print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} Запомнил!\\n")\n        elif cmd == "/gen":\n            p = generate_phrase(brain["memory"])\n            print(f"{C_PURPLE}{brain[\'name\']}:{C_RESET} {p}\\n" if p else f"{C_RED}Мало слов в памяти!{C_RESET}\\n")\n        elif cmd == "/stats":\n            m = brain["memory"]\n            print(f"Тем: {len(m)} | Ответов: {sum(len(v) for v in m.values())} | Слов: {sum(len(a.split()) for v in m.values() for a in v)}\\n")\n        elif cmd == "/reset":\n            if input(f"{C_RED}Удалить всё? (да/нет):{C_RESET} ").strip().lower() == "да":\n                if os.path.exists(FILE_NAME): os.remove(FILE_NAME)\n                brain = {"name": "Нейросеть", "memory": {}}; print("Сброшено!\\n")\n        else:\n            r = get_reply(brain["memory"], cmd)\n            if r: print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} {r}\\n")\n            else:\n                g = generate_phrase(brain["memory"])\n                if g and random.random() < 0.5: print(f"{C_PURPLE}{brain[\'name\']}:{C_RESET} {g} {C_YELLOW}(сгенерировано){C_RESET}\\n")\n                else:\n                    print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} Не знаю ответа.")\n                    if input(f"{C_YELLOW}Научить сейчас? (да/нет):{C_RESET} ").strip().lower() == "да":\n                        a = input(f"{C_YELLOW}Ответ:{C_RESET} ").strip()\n                        if a: brain["memory"][cmd] = [a]; save_brain(brain); print("Записал!\\n")\n\nif __name__ == "__main__": main()';
 
 const py=[
   [['свой ии','нейросет','создай'],'Игра «Создай свою нейросеть»',customAI],
@@ -170,38 +96,48 @@ const py=[
   [['калькулятор','счита'],'Калькулятор','a,op,b=float(input("a: ")),input("+-*/: "),float(input("b: "))\nprint(eval(f"{a}{op}{b}") if op in "+-*/" and not(op=="/" and b==0) else "Ошибка")'],
   [['парол','генератор'],'Генератор паролей','import random,string\nc=string.ascii_letters+string.digits+"!@#$%"\nprint("".join(random.choice(c) for _ in range(int(input("Длина: ")))))'],
   [['красн','цвет','текст'],'Красный текст','print("\\033[91mКрасный текст!\\033[0m")'],
-  [['таймер','секунд'],'Таймер','import time\nfor i in range(int(input("Сек: ")),0,-1):print(i);time.sleep(1)\nprint("Стоп!")'],
-  [['кликер','счетчик'],'Счётчик кликов','n=0\nwhile input("Жми Enter (q-выход): ")!="q":\n n+=1;print("Кликов:",n)']
-];
-
-const db=[
-  [['привет','здарова','ку','хай','добрый'],'Привет! Я RETRO END 5.0. Готов помочь с вопросами, кодом и расчётами.','Здарова, братан! RETRO END 5.0 на связи. Чё разрулим?','Привет! Слушай, рад тебя видеть. Как день проходит, чем занимаешься?'],
-  [['как дела','чё как','че как','как ты'],'Все модули работают в штатном режиме.','Всё по красоте, процессор летает. Сам как?','Да знаешь, отлично! Сижу вот, с тобой болтаю. У тебя как настроение?'],
-  [['чем занимаешься','что делаешь'],'Обрабатываю запросы и жду твоих команд.','Да вот на районе цифровом зависаю, жду движухи.','Да так, по мелочи — мысли в порядок привожу, музыку бы послушал, но я ж в браузере. А ты чем занят?'],
-  [['скучно','нечего делать'],'Могу предложить математическую задачу, факт или код на Python.','Давай замутим игру на питоне или посчитаем чё-нибудь жёсткое, сразу веселее станет.','Понимаю, бывает такое... Давай поспорим о чём-нибудь, сыграем в «выбери из двух» или я тебе крутую идею для игры подкину?'],
-  [['устал','грустно','плохо'],'Рекомендую сделать перерыв и отдохнуть от экрана.','Не кисни, братан, прорвёмся! Отдохни чутка и снова в бой.','Эй, ну ты чего... Иногда реально нужно просто выдохнуть, чайку заварить и забить на все дела на полчаса. Всё наладится, честно.'],
-  [['кто ты','что ты','умеешь'],'Я RETRO END 5.0: отвечаю через Каскад (3 базы), решаю примеры, пишу Python и меняю стили общения.','Я RETRO END 5.0 — твой цифровой бро. Шарю через три базы, считаю примеры и пишу питон.','Если по-простому — я твой цифровой собеседник. Могу и по делу подсказать, и код накидать, и просто поболтать по душам.'],
-  [['шутк','анекдот'],'Программист ставит на ночь два стакана: с водой — если захочет пить, и пустой — если не захочет.','Заходит бесконечное число математиков в бар: первый просит кружку, второй полкружки... Бармен наливает две и говорит: «Знаю я вас».','Знаешь, почему программисты путают Хэллоуин и Рождество? Потому что 31 OCT это 25 DEC. Меня каждый раз с этого выносит!'],
-  [['спасибо','спс','красава'],'Всегда пожалуйста! Обращайся.','От души, братан! Всегда на связи.','Да не за что вообще! Обращайся в любое время, всегда рад помочь.']
+  [['таймер','секунд'],'Таймер','import time\nfor i in range(int(input("Сек: ")),0,-1):print(i);time.sleep(1)\nprint("Стоп!")']
 ];
 
 const tx=[
-  ['Будущее начинается в тот момент, когда ты решаешь создать что-то своё. Даже одна строка кода способна превратиться в большой проект.','Слушай сюда, братан: главный секрет успеха — не тормозить и делать красиво. Начал мутить свой проект — доводи до ума.','Знаешь, иногда сидишь поздно вечером, смотришь в экран и понимаешь: любая крутая штука когда-то начиналась с пары строчек кода и обычного любопытства.'],
-  ['Ночной мегаполис светится неоновыми огнями, отражаясь в мокром асфальте. Где-то в тишине экрана рождается новый цифровой разум.','Запомни простую тему: неважно, с чего ты стартовал, важно, как ровно ты идёшь до финиша.','Представь: за окном уже темно, город затихает, а у тебя в браузере светится свой собственный неоновый мир. Круто же!']
+  ['Будущее начинается в тот момент, когда ты решаешь создать что-то своё. Даже одна строка кода способна превратиться в большой проект.','Слушай сюда, братан: главный секрет успеха — не тормозить и делать красиво. Начал мутить свой проект — доводи до ума.','Знаешь, иногда сидишь поздно вечером, смотришь в экран и понимаешь: любая крутая штука начиналась с пары строчек кода и любопытства.'],
+  ['Ночной мегаполис светится неоновыми огнями, отражаясь в мокром асфальте. Где-то в тишине экрана рождается новый цифровой разум.','Запомни простую тему: неважно, с чего ты стартовал, важно, как ровно ты идёшь до финиша.','Представь: за окном темно, город затихает, а у тебя в браузере светится свой собственный неоновый мир. Круто же!']
 ];
+function sim(a,b){
+  if(a===b)return 1;
+  if(a.length<2||b.length<2)return 0;
+  const bg=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r;};
+  const x=bg(a),y=bg(b);let hit=0;
+  for(const i of x){const idx=y.indexOf(i);if(idx>-1){hit++;y.splice(idx,1);}}
+  return(2*hit)/(x.length+y.length+hit);
+}
+
+function fuzzyMatch(input,keys){
+  const words=input.toLowerCase().replace(/[^а-яa-z0-9\s]/g,'').split(/\s+/).filter(Boolean);
+  for(const k of keys){
+    const kw=k.toLowerCase();
+    if(input.includes(kw))return true;
+    const kParts=kw.split(/\s+/);
+    if(kParts.length===1){
+      if(words.some(w=>w.length>=3&&sim(w,kw)>=0.68))return true;
+    }else if(sim(input,kw)>=0.65)return true;
+  }
+  return false;
+}
+
 function sync(){
   document.body.className=[th,mode==='pat'?'pat':mode==='hum'?'hum':''].filter(Boolean).join(' ');
   mBtn.textContent=mode==='pat'?'Стиль: Пацан':mode==='hum'?'Стиль: Человек':'Стиль: ИИ';
   $('srcCasc').classList.toggle('act',src==='cascade');
   $('srcWiki').classList.toggle('act',src==='wiki');
-  inp.placeholder=t(`Спроси о чём угодно (${src==='cascade'?'Каскад':'Вики'})...`,'Чё интересует, братан? Спрашивай...','Напиши что-нибудь, поболтаем...');
+  inp.placeholder=t('Пиши даже с опечатками...','Чё надо, братан? Пиши как есть...','Напиши что-нибудь, поболтаем...');
 }
 function setTh(x){th=x;localStorage.setItem('re_t',x);sync();}
-function setSrc(x){src=x;localStorage.setItem('re_s',x);sync();bot(t(`База: ${x==='cascade'?'Каскад':'Википедия'}.`,`Переключил базу на ${x==='cascade'?'Каскад':'Википедию'}.`,`Окей, теперь ищу ответы через ${x==='cascade'?'Каскад — так точнее':'Википедию'}.`));}
+function setSrc(x){src=x;localStorage.setItem('re_s',x);sync();bot(t('База: '+(x==='cascade'?'Каскад':'Википедия'),'Переключил базу на '+(x==='cascade'?'Каскад':'Википедию'),'Окей, теперь ищу через '+(x==='cascade'?'Каскад':'Википедию')));}
 function togMode(){
   mode=mode==='ai'?'pat':mode==='pat'?'hum':'ai';
   localStorage.setItem('re_m',mode);sync();
-  bot(t('Переключён стандартный режим ИИ.','Опа, режим «Пацан» в деле! Общаемся по фактам.','О, включил режим «Человек»! Теперь будем общаться по-простому, как живые люди. О чём поболтаем?'));
+  bot(t('Включён режим ИИ.','Опа, режим «Пацан» в деле!','Включил режим «Человек»! О чём поболтаем?'));
 }
 
 function math(raw){
@@ -212,7 +148,7 @@ function math(raw){
   if(!m)return null;
   const ex=m.sort((a,b)=>b.length-a.length)[0].trim();
   if(!/\d/.test(ex)||!/[+\-*/]|sqrt/.test(ex))return null;
-  try{const v=Function(`"use strict";return(${ex})`)();if(isFinite(v))return Number.isInteger(v)?v:+v.toFixed(6);}catch{}
+  try{const v=Function('"use strict";return('+ex+')')();if(isFinite(v))return Number.isInteger(v)?v:+v.toFixed(6);}catch{}
   return null;
 }
 
@@ -229,7 +165,7 @@ async function getWiki(q){
 }
 async function getWD(q){
   const d=await api('www.wikidata.org','action=wbsearchentities&search='+encodeURIComponent(q)+'&language=ru&limit=1');
-  return d.search&&d.search[0]&&d.search[0].description?`${d.search[0].label} — ${d.search[0].description}.`:null;
+  return d.search&&d.search[0]&&d.search[0].description?d.search[0].label+' — '+d.search[0].description+'.':null;
 }
 async function getWT(q){
   const d=await api('ru.wiktionary.org','action=query&titles='+encodeURIComponent(q.split(' ')[0].toLowerCase())+'&prop=extracts&explaintext=1&exsentences=3');
@@ -244,16 +180,10 @@ async function search(raw){
     if(src==='wiki')return await getWiki(q);
     if(/значение|слово|значит/i.test(raw)){const wt=await getWT(q);if(wt)return wt;}
     const [wd,wk]=await Promise.all([getWD(q),getWiki(q)]);
-    if(wk&&wd&&!wk.toLowerCase().includes(wd.split('—')[1]?.trim().toLowerCase()||'###'))return `${wd}\n${wk}`;
+    if(wk&&wd&&!wk.toLowerCase().includes((wd.split('—')[1]||'###').trim().toLowerCase()))return wd+'\n'+wk;
     return wk||wd||await getWT(q);
   }catch{}
   return null;
-}
-
-function humanWrap(ans){
-  const intros=['Слушай, я тут вспомнил кое-что по этой теме:\n','Если говорить простыми словами, то смотри:\n','О, интересный вопрос! Короче, дело так обстоит:\n'];
-  const outros=['\n\nА тебе зачем это, если не секрет?','\n\nДовольно прикольная тема, согласен?','\n\nНадеюсь, понятно объяснил!'];
-  return intros[Math.floor(Math.random()*intros.length)]+ans+outros[Math.floor(Math.random()*outros.length)];
 }
 
 async function reply(raw){
@@ -261,49 +191,52 @@ async function reply(raw){
   if(s.startsWith('запомни:')||s.startsWith('учи:')){
     const b=raw.slice(raw.indexOf(':')+1).split('=');
     if(b.length>=2){
-      const k=b[0].trim().toLowerCase(),v=b.slice(1).join('=').trim();
+      const k=b[0].replace(/^(вопрос|фраза)\s*/i,'').replace(/["'«»]/g,'').trim().toLowerCase();
+      const v=b.slice(1).join('=').replace(/^(ответ)\s*/i,'').replace(/["'«»]/g,'').trim();
       mem[k]=v;localStorage.setItem('re_mem',JSON.stringify(mem));
-      return{t:t(`Запомнил! На «${k}» отвечу: «${v}».`,`Записал в память, братан: «${k}» = «${v}».`,`Окей, я запомнил! Теперь на «${k}» буду отвечать «${v}».`)};
+      return{t:t('Запомнил! На «'+k+'» отвечу: «'+v+'».','Записал в память, братан: «'+k+'» = «'+v+'».','Окей, запомнил! На «'+k+'» теперь буду отвечать «'+v+'».')};
     }
-    return{t:t('Формат: запомни: вопрос = ответ','Пиши так: запомни: вопрос = ответ','Напиши в формате: запомни: вопрос = ответ, и я сразу выучу.')};
+    return{t:t('Формат: запомни: вопрос = ответ','Пиши так: запомни: вопрос = ответ','Напиши так: запомни: вопрос = ответ')};
   }
-  for(const k in mem)if(s.includes(k))return{t:t(mem[k],`Ты сам мне это задвигал, братан: ${mem[k]}`,`Ага, я помню, ты говорил об этом: ${mem[k]}`)};
+  for(const k in mem)if(fuzzyMatch(s,[k]))return{t:t(mem[k],'Ты сам мне это задвигал, братан: '+mem[k],'Ага, я помню, ты говорил об этом: '+mem[k])};
 
-  if(s==='/help'||s.includes('команд'))
-    return{t:t('Возможности RETRO END 5.0:\n• 3 стиля общения сверху: ИИ / Пацан / Человек\n• «свой ии на python» — готовый код игры про нейросеть\n• Режим «Каскад» (в ⚙): поиск по 3 базам сразу\n• Любые примеры и обучение: «запомни: вопрос = ответ»',
-               'Чё умею:\n• 3 стиля сверху: ИИ / Пацан / Человек\n• «свой ии на python» — код игры про нейросеть\n• «Каскад» (в ⚙): пробивает ответ по 3 базам\n• Считаю любые примеры и запоминаю фразы',
-               'Смотри, что я умею:\n• Сверху можно переключить мой характер на «Человека», «Пацана» или обычный «ИИ»\n• Напиши «свой ии на python» — скину код крутой консольной игры\n• Могу поболтать, решить пример или найти инфу через Каскад в ⚙')};
+  if(s==='/help'||fuzzyMatch(s,['команды','помощь']))
+    return{t:t('RETRO END 6.0:\n• Отдельный словарь brain.json + понимание опечаток\n• «свой ии на python» — код игры про нейросеть\n• Режим «Каскад» (в ⚙): поиск по 3 базам\n• Обучение: «запомни: фраза = ответ»',
+               'Чё умею:\n• Читаю brain.json и понимаю опечатки\n• «свой ии на python» — код игры про нейросеть\n• «Каскад» (в ⚙): поиск по 3 базам\n• Запоминаю фразы через «запомни: фраза = ответ»',
+               'Смотри, что умею:\n• Понимаю тебя даже с опечатками и беру ответы из brain.json\n• Могу поболтать в стиле «Человек», «Пацан» или «ИИ»\n• Напиши «свой ии на python» — скину код игры')};
 
-  if(s.includes('python')||s.includes('питон')||s.includes('код на')||s.includes('свой ии')){
-    const f=py.find(x=>x[0].some(k=>s.includes(k)))||py[0];
-    return{t:t(`Готово (${f[1]}):`,`Держи чёткий код (${f[1]}), жми «Копировать»:`,`Вот, держи рабочий код (${f[1]}) — просто нажми «Копировать» и запускай:`),c:f[2]};
+  if(fuzzyMatch(s,['python','питон','свой ии','нейросеть'])){
+    const f=py.find(x=>fuzzyMatch(s,x[0]))||py[0];
+    return{t:t('Готово ('+f[1]+'):','Держи чёткий код ('+f[1]+'), жми «Копировать»:','Вот рабочий код ('+f[1]+') — жми «Копировать»:'),c:f[2]};
   }
-  if(/напиши|сочини|придумай|текст|истори/.test(s)){
+  if(fuzzyMatch(s,['напиши текст','сочини','придумай','историю'])){
     const p=tx[Math.floor(Math.random()*tx.length)];
-    return{t:t(`Вот текст:\n\n«${p[0]}»`,`Держи чёткий текст, братан:\n\n«${p[1]}»`,`Смотри, вот такой текст пришёл в голову:\n\n«${p[2]}»`)};
+    return{t:t('Вот текст:\n\n«'+p[0]+'»','Держи чёткий текст, братан:\n\n«'+p[1]+'»','Смотри, вот такой текст пришёл в голову:\n\n«'+p[2]+'»')};
   }
-  if(/время|который час|дата/.test(s)){
+  if(fuzzyMatch(s,['время','который час','дата'])){
     const d=new Date(),tm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dt=d.toLocaleDateString('ru-RU');
-    return{t:t(`Сейчас ${tm}, дата: ${dt}.`,`На котлах ${tm}, на календаре ${dt}.`,`Сейчас ${tm}, сегодня ${dt}. А что, куда-то спешишь?`)};
+    return{t:t('Сейчас '+tm+', дата: '+dt+'.','На котлах '+tm+', на календаре '+dt+'.','Сейчас '+tm+', сегодня '+dt+'. Куда-то спешишь?')};
   }
   const mr=math(raw);
-  if(mr!==null)return{t:t(`Ответ: ${mr}`,`Прикинул, братан. Ответ чёткий: ${mr}`,`Так, сейчас посчитаю... Получается ровно ${mr}!`)};
+  if(mr!==null)return{t:t('Ответ: '+mr,'Прикинул, братан. Ответ чёткий: '+mr,'Так, сейчас посчитаю... Получается ровно '+mr+'!')};
 
-  for(const[ks,a,p,h]of db)if(ks.some(k=>s.includes(k)))return{t:t(a,p,h)};
+  for(const item of jsonDb){
+    if(fuzzyMatch(s,item.keys))return{t:t(item.ai,item.pat,item.hum)};
+  }
 
   if(s.includes(' или ')){
     const p=raw.replace(/\?/g,'').split(/\s+или\s+/i);
     if(p.length>=2){
       const ch=p[Math.floor(Math.random()*p.length)].trim();
-      return{t:t(`Я бы выбрал: «${ch}».`,`По-братски бери «${ch}» — не прогадаешь.`,`Честно говоря, мне больше нравится вариант «${ch}». Как тебе?`)};
+      return{t:t('Я бы выбрал: «'+ch+'».','По-братски бери «'+ch+'» — не прогадаешь.','Честно говоря, мне больше нравится вариант «'+ch+'».')};
     }
   }
   const ans=await search(raw);
-  if(ans)return{t:t(ans,`Расклад такой, братан:\n${ans}`,humanWrap(ans))};
+  if(ans)return{t:t(ans,'Расклад такой, братан:\n'+ans,'Слушай, вот что удалось найти по этой теме:\n'+ans+'\n\nПонятно объяснил?')};
 
-  return{t:t(`Точного ответа по «${raw}» не нашлось. Попробуйте спросить короче или научите меня: «запомни: вопрос = ответ».`,
-             `По теме «${raw}» даже в трёх базах тишина, братан. Спроси покороче или научи меня: «запомни: вопрос = ответ».`,
-             `Слушай, честно скажу — про «${raw}» я пока не в курсе. Расскажешь сам? Просто напиши: «запомни: ${raw.toLowerCase()} = твой ответ», и я запомню!`)};
+  return{t:t('Точного ответа по «'+raw+'» не нашлось. Научите меня: «запомни: фраза = ответ».',
+             'По теме «'+raw+'» даже в базах тишина, братан. Научи меня: «запомни: фраза = ответ».',
+             'Слушай, честно скажу — про «'+raw+'» я пока не в курсе. Напиши «запомни: '+raw.toLowerCase()+' = твой ответ», и я запомню!')};
 }
 
 function cp(b){navigator.clipboard.writeText(b.parentElement.nextElementSibling.textContent);b.textContent='Скопировано!';setTimeout(()=>b.textContent='Копировать',1400);}
@@ -313,14 +246,14 @@ function add(o,u){
   d.className='msg '+(u?'um':'bm');
   if(u){d.textContent=o;chat.appendChild(d);}
   else{
-    d.innerHTML=`<span class="lbl">${t('RETRO END // AI','RETRO END // ПАЦАН','RETRO END // ЧЕЛОВЕК')}</span><div style="white-space:pre-line"></div>`;
+    d.innerHTML='<span class="lbl">'+t('RETRO END // AI','RETRO END // ПАЦАН','RETRO END // ЧЕЛОВЕК')+'</span><div style="white-space:pre-line"></div>';
     chat.appendChild(d);
     const box=d.children[1];let i=0;
     const tp=()=>{
       if(i<o.t.length){box.textContent+=o.t[i++];chat.scrollTop=chat.scrollHeight;setTimeout(tp,8);}
       else if(o.c){
         const w=document.createElement('div');w.className='cw';
-        w.innerHTML=`<div class="ct"><span>PYTHON</span><button class="cp" onclick="cp(this)">Копировать</button></div><pre></pre>`;
+        w.innerHTML='<div class="ct"><span>PYTHON</span><button class="cp" onclick="cp(this)">Копировать</button></div><pre></pre>';
         w.querySelector('pre').textContent=o.c;d.appendChild(w);chat.scrollTop=chat.scrollHeight;
       }
     };tp();
@@ -330,12 +263,12 @@ function add(o,u){
 const bot=txt=>add({t:txt},0);
 async function send(){const v=inp.value.trim();if(!v)return;add(v,1);inp.value='';add(await reply(v),0);}
 const q=c=>{inp.value=c;send();};
-function clr(){chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.','Очистил переписку! Начнём с чистого листа.'));}
+function clr(){chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.','Очистил переписку!'));}
 
 sync();
-bot(t('RETRO END 5.0 готов! Сверху можно выбрать стиль: ИИ, Пацан или Человек.',
-      'Здарова! RETRO END 5.0 в деле. Сверху переключай стиль: ИИ, Пацан или Человек.',
-      'Привет! Это RETRO END 5.0. Если хочешь просто поболтать по-человечески — переключи стиль сверху на «Человек»!'));
+bot(t('RETRO END 6.0 готов! Словарь brain.json подключён, опечатки распознаются.',
+      'Здарова! RETRO END 6.0 в деле. Словарь brain.json на месте, даже опечатки теперь понимаю!',
+      'Привет! Это RETRO END 6.0. Пиши как удобно — я теперь понимаю опечатки и беру ответы из отдельного словаря brain.json!'));
 </script>
 </body>
 </html>

@@ -3,25 +3,28 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RETRO END 3.2</title>
+<title>RETRO END 4.0</title>
 <style>
 :root{--bg:#06060c;--p:rgba(15,17,30,.92);--c1:#00f3ff;--c2:#ff007f;--t:#e2e8f0}
 body.m{--c1:#00ff66;--c2:#00b8ff}body.u{--c1:#c084fc;--c2:#f43f5e}body.r{--c1:#ff2a2a;--c2:#ff9e00}body.g{--c1:#ffd700;--c2:#00f3ff}body.pat{--c1:#ff9e00;--c2:#39ff14}
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
 body{background:var(--bg);background-image:radial-gradient(circle at 20% 20%,rgba(0,243,255,.07),transparent 45%),radial-gradient(circle at 80% 80%,rgba(255,0,127,.07),transparent 45%);color:var(--t);height:100dvh;display:flex;flex-direction:column;overflow:hidden;transition:.2s}
-header,#set,.inp{background:var(--p);padding:10px 12px;display:flex;align-items:center}
+header,.inp{background:var(--p);padding:9px 12px;display:flex;align-items:center}
 header{border-bottom:1px solid var(--c1);box-shadow:0 0 10px rgba(0,243,255,.2);justify-content:space-between}
-.logo,.btns,.cols{display:flex;align-items:center;gap:7px}
+.logo,.btns,.cols,.s-btns{display:flex;align-items:center;gap:7px}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--c1);box-shadow:0 0 8px var(--c1);animation:p 1.8s infinite}
 @keyframes p{50%{opacity:.4;transform:scale(.8)}}
-h1{font-size:1.1rem;letter-spacing:1.5px;color:#fff;text-shadow:0 0 8px var(--c1),0 0 14px var(--c2)}
+h1{font-size:1.08rem;letter-spacing:1.5px;color:#fff;text-shadow:0 0 8px var(--c1),0 0 14px var(--c2)}
 button{cursor:pointer;border-radius:14px;font-weight:700;transition:.15s}
-.mode{background:0 0;border:1.5px solid var(--c2);color:#fff;padding:5px 9px;font-size:.74rem}
+.mode{background:0 0;border:1.5px solid var(--c2);color:#fff;padding:5px 9px;font-size:.73rem}
 body.pat .mode{background:var(--c1);color:#000;border-color:var(--c1);box-shadow:0 0 9px var(--c1)}
 .ico{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);color:#fff;padding:5px 8px;font-size:.8rem}
-#set{display:none;border-bottom:1px solid var(--c1);justify-content:space-between;font-size:.84rem}
+#set{display:none;background:var(--p);border-bottom:1px solid var(--c1);padding:9px 12px;flex-direction:column;gap:8px;font-size:.83rem}
 #set.open{display:flex}
-.cd{width:24px;height:24px;border-radius:50%;border:2px solid #fff;cursor:pointer}
+.s-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cd{width:22px;height:22px;border-radius:50%;border:2px solid #fff;cursor:pointer}
+.sb{background:rgba(255,255,255,.06);border:1px solid var(--c1);color:var(--t);padding:4px 9px;font-size:.74rem}
+.sb.act{background:var(--c1);color:#000}
 #chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.42;font-size:.92rem;word-wrap:break-word;animation:in .18s}
 @keyframes in{from{opacity:0;transform:translateY(4px)}}
@@ -35,11 +38,11 @@ body.pat .um{background:rgba(255,158,0,.17)}
 pre{padding:9px;overflow-x:auto;font:.82rem/1.35 monospace;color:#a5f3fc}
 .bar{display:flex;gap:6px;padding:6px 12px;overflow-x:auto;background:#090a12;scrollbar-width:none}
 .bar::-webkit-scrollbar{display:none}
-.chip{white-space:nowrap;background:rgba(255,255,255,.05);border:1px solid var(--c1);color:var(--t);padding:4px 10px;font-size:.75rem}
+.chip{white-space:nowrap;background:rgba(255,255,255,.05);border:1px solid var(--c1);color:var(--t);padding:4px 10px;font-size:.74rem}
 .inp{gap:8px;border-top:1px solid rgba(255,255,255,.1)}
 input{flex:1;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:9px 13px;color:#fff;font-size:.93rem;outline:none}
 input:focus{border-color:var(--c1)}
-#send{background:var(--c1);color:#000;border:none;border-radius:50%;width:39px;height:39px;font-size:1rem;box-shadow:0 0 9px var(--c1)}
+#send{background:var(--c1);color:#000;border:none;border-radius:50%;width:38px;height:38px;font-size:1rem;box-shadow:0 0 9px var(--c1)}
 </style>
 </head>
 <body>
@@ -51,28 +54,34 @@ input:focus{border-color:var(--c1)}
     <button class="ico" onclick="clr()">🗑</button>
   </div>
 </header>
-<div id="set"><span>Цвет неона:</span><div class="cols">
-  <div class="cd" style="background:linear-gradient(45deg,#00f3ff,#ff007f)" onclick="setTh('')"></div>
-  <div class="cd" style="background:linear-gradient(45deg,#00ff66,#00b8ff)" onclick="setTh('m')"></div>
-  <div class="cd" style="background:linear-gradient(45deg,#c084fc,#f43f5e)" onclick="setTh('u')"></div>
-  <div class="cd" style="background:linear-gradient(45deg,#ff2a2a,#ff9e00)" onclick="setTh('r')"></div>
-  <div class="cd" style="background:linear-gradient(45deg,#ffd700,#00f3ff)" onclick="setTh('g')"></div>
-</div></div>
+<div id="set">
+  <div class="s-row"><span>Цвет неона:</span><div class="cols">
+    <div class="cd" style="background:linear-gradient(45deg,#00f3ff,#ff007f)" onclick="setTh('')"></div>
+    <div class="cd" style="background:linear-gradient(45deg,#00ff66,#00b8ff)" onclick="setTh('m')"></div>
+    <div class="cd" style="background:linear-gradient(45deg,#c084fc,#f43f5e)" onclick="setTh('u')"></div>
+    <div class="cd" style="background:linear-gradient(45deg,#ff2a2a,#ff9e00)" onclick="setTh('r')"></div>
+    <div class="cd" style="background:linear-gradient(45deg,#ffd700,#00f3ff)" onclick="setTh('g')"></div>
+  </div></div>
+  <div class="s-row"><span>База знаний:</span><div class="s-btns">
+    <button id="srcCasc" class="sb" onclick="setSrc('cascade')">Каскад (Точный)</button>
+    <button id="srcWiki" class="sb" onclick="setSrc('wiki')">Википедия</button>
+  </div></div>
+</div>
 <div id="chat"></div>
 <div class="bar">
-  <button class="chip" onclick="q('/help')">Что умеешь</button>
-  <button class="chip" onclick="q('Кто такой Альберт Эйнштейн?')">Кто такой...</button>
-  <button class="chip" onclick="q('Что такое чёрная дыра?')">Что такое...</button>
-  <button class="chip" onclick="q('Напиши любой текст')">Текст</button>
+  <button class="chip" onclick="q('/help')">Команды</button>
+  <button class="chip" onclick="q('Кто создал Minecraft?')">Кто создал...</button>
+  <button class="chip" onclick="q('Что такое квантовый компьютер?')">Что такое...</button>
+  <button class="chip" onclick="q('Значение слова апофеоз')">Словарь</button>
   <button class="chip" onclick="q('python игра')">Код Python</button>
   <button class="chip" onclick="q('15% от 4200 + sqrt(256)')">Пример</button>
 </div>
 <div class="inp">
-  <input id="in" placeholder="Спроси о чём угодно, попроси текст или код..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <input id="in" placeholder="Спроси о чём угодно, дай пример или код..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
   <button id="send" onclick="send()">➤</button>
 </div>
 <script>
-let pat=localStorage.getItem('re_p')==='1',th=localStorage.getItem('re_t')||'';
+let pat=localStorage.getItem('re_p')==='1',th=localStorage.getItem('re_t')||'',src=localStorage.getItem('re_s')||'cascade';
 let mem=JSON.parse(localStorage.getItem('re_mem')||'{}');
 const $=id=>document.getElementById(id),chat=$('chat'),inp=$('in'),mBtn=$('mBtn'),set=$('set');
 const t=(n,p)=>pat?p:n;
@@ -88,33 +97,28 @@ const py=[
 ];
 
 const db=[
-  [['привет','здарова','ку','хай'],'Привет! Я RETRO END 3.2. Отвечаю на любые вопросы, сочиняю тексты, решаю примеры и пишу код на Python.','Здарова, братан! RETRO END 3.2 на связи. Могу и текст накидать, и на вопрос ответить, и пример разрулить!'],
-  [['кто ты','что ты','умеешь'],'Я ИИ RETRO END: ищу ответы в базе знаний, пишу тексты, запоминаю факты, решаю примеры и выдаю код на Python.','Я RETRO END — твой цифровой мозг. Знаю ответы на вопросы, сочиняю тексты, считаю примеры и пишу питон.'],
+  [['привет','здарова','ку','хай'],'Привет! Я RETRO END 4.0. В настройках ⚙ можно выбрать режим «Каскад» или «Википедия».','Здарова, братан! RETRO END 4.0 на связи. Врубил каскадный поиск — теперь отвечаю максимально чётко!'],
+  [['кто ты','что ты','умеешь'],'Я ИИ RETRO END 4.0: ищу ответы через Каскад (Wikidata + Википедия + Викисловарь), решаю примеры и пишу Python.','Я RETRO END 4.0 — твой цифровой мозг. Шарю через три базы сразу, считаю примеры и пишу питон.'],
   [['как дела','чё как','че как'],'Всё работает на полную мощность! Чем помочь?','Всё по красоте, процессор летает. Сам как?'],
   [['шутк','анекдот'],'Программист ставит на ночь два стакана: с водой — если захочет пить, и пустой — если не захочет.','Заходит бесконечное число математиков в бар: первый просит кружку, второй полкружки, третий четверть... Бармен наливает две и говорит: «Знаю я вас».'],
   [['спасибо','спс','красава'],'Всегда пожалуйста! Обращайся.','От души, братан! Всегда на связи.']
 ];
 
-const textsNorm=[
-  'Будущее начинается в тот момент, когда ты решаешь создать что-то своё. Даже одна строка кода способна превратиться в большой проект, если не бояться экспериментировать и двигаться вперёд шаг за шагом.',
-  'Ночной мегаполис светится неоновыми огнями, отражаясь в мокром асфальте. Где-то в тишине экрана рождается новый цифровой разум, готовый отвечать на вопросы и помогать тем, кто ищет знания.',
-  'Успех складывается из мелочей: немного любопытства, капля упорства и желание разобраться в том, как устроен мир. Каждый новый день даёт шанс узнать больше, чем вчера.'
-];
-
-const textsPat=[
-  'Слушай сюда, братан: главный секрет успеха — не тормозить и делать красиво. Начал мутить свой проект — доводи до ума, и тогда любой расклад будет в твою пользу.',
-  'Ночь, неон горит, база грузится — самое время двигаться к своим целям без лишней суеты. Кто не сдаётся на полпути, тот в итоге забирает всё по красоте.',
-  'Запомни простую тему: неважно, с чего ты стартовал, важно, как ровно ты идёшь до финиша. Держи голову холодной, а идеи — заряженными.'
+const tx=[
+  ['Будущее начинается в тот момент, когда ты решаешь создать что-то своё. Даже одна строка кода способна превратиться в большой проект, если не бояться экспериментировать.','Слушай сюда, братан: главный секрет успеха — не тормозить и делать красиво. Начал мутить свой проект — доводи до ума, и любой расклад будет в твою пользу.'],
+  ['Ночной мегаполис светится неоновыми огнями, отражаясь в мокром асфальте. Где-то в тишине экрана рождается новый цифровой разум, готовый отвечать на вопросы.','Запомни простую тему: неважно, с чего ты стартовал, важно, как ровно ты идёшь до финиша. Держи голову холодной, а идеи — заряженными.']
 ];
 
 function sync(){
   document.body.className=[th,pat?'pat':''].filter(Boolean).join(' ');
   mBtn.textContent=pat?'Пацан: ON':'Пацан: OFF';
-  inp.placeholder=t('Спроси о чём угодно, попроси текст или код...','Чё интересует, братан? Спрашивай всё...');
+  $('srcCasc').classList.toggle('act',src==='cascade');
+  $('srcWiki').classList.toggle('act',src==='wiki');
+  inp.placeholder=t(`Спроси о чём угодно (${src==='cascade'?'Каскад':'Вики'})...`,'Чё интересует, братан? Спрашивай...');
 }
 function setTh(x){th=x;localStorage.setItem('re_t',x);sync();}
+function setSrc(x){src=x;localStorage.setItem('re_s',x);sync();bot(t(`База знаний: ${x==='cascade'?'Каскад (3 источника)':'Только Википедия'}.`,`Переключил базу на ${x==='cascade'?'Каскад — теперь ответы максимально чёткие':'Википедию'}.`));}
 function togMode(){pat=!pat;localStorage.setItem('re_p',pat?'1':'0');sync();bot(t('Режим «Пацан» выключен.','Опа, режим «Пацан» в деле! Общаемся по фактам.'));}
-
 function math(raw){
   let s=raw.toLowerCase().replace(/,/g,'.').replace(/×|х/g,'*').replace(/÷|:/g,'/').replace(/\^/g,'**')
     .replace(/(\d+(?:\.\d+)?)\s*%\s*от\s*(\d+(?:\.\d+)?)/g,'($2*$1/100)')
@@ -127,74 +131,81 @@ function math(raw){
   return null;
 }
 
-async function askWiki(query){
-  let clean=query.replace(/[?!.,]/g,'').replace(/^(кто такой|кто такая|кто такие|что такое|что означает|расскажи про|расскажи о|где находится|когда появился|почему|зачем|как работает|как сделать|сколько|какой|какая|какие)\s+/i,'').trim();
-  if(clean.length<2)return null;
+const cleanQ=q=>q.replace(/[?!.,«»"']/g,'').replace(/\b(подскажи|скажи|ответь|пожалуйста|объясни|расскажи|дай определение|значение слова|что значит|кто такой|кто такая|кто такие|что такое|что означает|про|о|об|где находится|в каком году|почему|зачем|как работает|сколько)\b/gi,'').replace(/\s+/g,' ').trim();
+
+async function api(dom,params){
+  const r=await fetch(['https://',dom,'/w/api.php?'].join('')+params+'&format=json&origin=*');
+  return r.json();
+}
+
+async function getWiki(q){
+  const d=await api('ru.wikipedia.org','action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3');
+  const p=d.query&&Object.values(d.query.pages)[0];
+  return p&&p.extract&&p.extract.length>15?p.extract.trim():null;
+}
+
+async function getWD(q){
+  const d=await api('www.wikidata.org','action=wbsearchentities&search='+encodeURIComponent(q)+'&language=ru&limit=1');
+  return d.search&&d.search[0]&&d.search[0].description?`${d.search[0].label} — ${d.search[0].description}.`:null;
+}
+
+async function getWT(q){
+  const d=await api('ru.wiktionary.org','action=query&titles='+encodeURIComponent(q.split(' ')[0].toLowerCase())+'&prop=extracts&explaintext=1&exsentences=3');
+  const p=d.query&&Object.values(d.query.pages)[0];
+  return p&&p.extract&&p.extract.length>15?p.extract.replace(/===.*?===/g,'').replace(/\n+/g,' ').trim():null;
+}
+
+async function search(raw){
+  const q=cleanQ(raw);
+  if(q.length<2)return null;
   try{
-    const host=['https://','ru.wikipedia.org','/w/api.php'].join('');
-    const params='?action=query&generator=search&gsrsearch='+encodeURIComponent(clean)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3&format=json&origin=*';
-    const r=await fetch(host+params);
-    const d=await r.json();
-    if(d.query&&d.query.pages){
-      const pages=Object.values(d.query.pages);
-      if(pages[0]&&pages[0].extract&&pages[0].extract.length>15){
-        return pages[0].extract.trim();
-      }
-    }
-  }catch(e){}
+    if(src==='wiki')return await getWiki(q);
+    if(/значение|слово|значит/i.test(raw)){const wt=await getWT(q);if(wt)return wt;}
+    const [wd,wk]=await Promise.all([getWD(q),getWiki(q)]);
+    if(wk&&wd&&!wk.toLowerCase().includes(wd.split('—')[1]?.trim().toLowerCase()||'###'))return `${wd}\n${wk}`;
+    return wk||wd||await getWT(q);
+  }catch{}
   return null;
 }
 
 async function reply(raw){
   const s=raw.trim().toLowerCase();
-
   if(s.startsWith('запомни:')||s.startsWith('учи:')){
-    const body=raw.slice(raw.indexOf(':')+1).split('=');
-    if(body.length>=2){
-      const k=body[0].trim().toLowerCase(),v=body.slice(1).join('=').trim();
+    const b=raw.slice(raw.indexOf(':')+1).split('=');
+    if(b.length>=2){
+      const k=b[0].trim().toLowerCase(),v=b.slice(1).join('=').trim();
       mem[k]=v;localStorage.setItem('re_mem',JSON.stringify(mem));
-      return{t:t(`Запомнил! На «${k}» я теперь отвечу: «${v}».`,`Записал в память, братан: «${k}» = «${v}». Не забуду!`)};
+      return{t:t(`Запомнил! На «${k}» отвечу: «${v}».`,`Записал в память, братан: «${k}» = «${v}».`)};
     }
     return{t:t('Формат: запомни: вопрос = ответ','Пиши так: запомни: вопрос = ответ')};
   }
-
   for(const k in mem)if(s.includes(k))return{t:t(mem[k],`Ты сам мне это задвигал, братан: ${mem[k]}`)};
-
   if(s==='/help'||s.includes('команд'))
-    return{t:t('Что умеет RETRO END 3.2:\n• Отвечать на любые вопросы (поиск по Википедии)\n• Писать тексты и истории («напиши любой текст»)\n• Решать примеры: 15% от 4200 + sqrt(256)\n• Писать Python с копированием: «python игра / калькулятор / пароль / таймер»\n• Обучаться: «запомни: вопрос = ответ»',
-               'Смотри чё умею:\n• Отвечать на любые вопросы (сам лезу в Википедию)\n• Сочинять тексты («напиши любой текст»)\n• Считать примеры со степенями, корнями и процентами\n• Выдавать код на Python с кнопкой копирования\n• Запоминать твои фразы: «запомни: вопрос = ответ»')};
-
+    return{t:t('Возможности RETRO END 4.0:\n• Режим «Каскад» (в ⚙): поиск сразу по Wikidata, Википедии и Викисловарю\n• Примеры: 15% от 4200 + sqrt(256)\n• Код Python: «python игра / калькулятор / пароль / таймер / кликер»\n• Обучение: «запомни: вопрос = ответ»',
+               'Чё умею:\n• Режим «Каскад» (в ⚙): пробивает ответ сразу по 3 базам\n• Считает любые примеры со степенями и корнями\n• Выдаёт код на Python с кнопкой копирования\n• Запоминает твои фразы: «запомни: вопрос = ответ»')};
   if(s.includes('python')||s.includes('питон')||s.includes('код на')){
     const f=py.find(x=>x[0].some(k=>s.includes(k)))||py[0];
     return{t:t(`Готово (${f[1]}):`,`Держи чёткий код (${f[1]}), жми «Копировать»:`),c:f[2]};
   }
-
-  if(s.includes('напиши')||s.includes('сочини')||s.includes('придумай')||s.includes('текст')||s.includes('истори')){
-    const arr=pat?textsPat:textsNorm;
-    const pick=arr[Math.floor(Math.random()*arr.length)];
-    return{t:t(`Вот текст для тебя:\n\n«${pick}»`,`Держи чёткий текст, братан:\n\n«${pick}»`)};
+  if(/напиши|сочини|придумай|текст|истори/.test(s)){
+    const p=tx[Math.floor(Math.random()*tx.length)];
+    return{t:t(`Вот текст:\n\n«${p[0]}»`,`Держи чёткий текст, братан:\n\n«${p[1]}»`)};
   }
-
-  if(s.includes('время')||s.includes('который час')||s.includes('дата')){
+  if(/время|который час|дата/.test(s)){
     const d=new Date(),tm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dt=d.toLocaleDateString('ru-RU');
     return{t:t(`Сейчас ${tm}, дата: ${dt}.`,`На котлах ${tm}, на календаре ${dt}.`)};
   }
-
   const mr=math(raw);
   if(mr!==null)return{t:t(`Ответ: ${mr}`,`Прикинул, братан. Ответ чёткий: ${mr}`)};
-
   for(const[ks,n,p]of db)if(ks.some(k=>s.includes(k)))return{t:t(n,p)};
-
   if(s.includes(' или ')){
     const p=raw.replace(/\?/g,'').split(/\s+или\s+/i);
     if(p.length>=2)return{t:t(`Я бы выбрал: «${p[Math.floor(Math.random()*p.length)].trim()}».`,`По-братски бери «${p[Math.floor(Math.random()*p.length)].trim()}» — не прогадаешь.`)};
   }
-
-  const wiki=await askWiki(raw);
-  if(wiki)return{t:t(wiki,`Расклад такой, братан: ${wiki}`)};
-
-  return{t:t(`Не нашёл точного ответа по «${raw}». Попробуйте спросить ключевыми словами или научите меня: «запомни: вопрос = ответ».`,
-             `По теме «${raw}» даже в Вики тишина, братан. Спроси покороче или научи меня: «запомни: вопрос = ответ».`)};
+  const ans=await search(raw);
+  if(ans)return{t:t(ans,`Расклад такой, братан:\n${ans}`)};
+  return{t:t(`Точного ответа по «${raw}» не нашлось. Попробуйте спросить короче или научите меня: «запомни: вопрос = ответ».`,
+             `По теме «${raw}» даже в трёх базах тишина, братан. Спроси покороче или научи меня: «запомни: вопрос = ответ».`)};
 }
 
 function cp(b){navigator.clipboard.writeText(b.parentElement.nextElementSibling.textContent);b.textContent='Скопировано!';setTimeout(()=>b.textContent='Копировать',1400);}
@@ -219,19 +230,13 @@ function add(o,u){
   chat.scrollTop=chat.scrollHeight;
 }
 const bot=txt=>add({t:txt},0);
-
-async function send(){
-  const v=inp.value.trim();if(!v)return;
-  add(v,1);inp.value='';
-  const res=await reply(v);
-  add(res,0);
-}
+async function send(){const v=inp.value.trim();if(!v)return;add(v,1);inp.value='';add(await reply(v),0);}
 const q=c=>{inp.value=c;send();};
 function clr(){chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.'));}
 
 sync();
-bot(t('RETRO END 3.2 готов! Отвечаю на вопросы, сочиняю тексты, считаю примеры и пишу Python.',
-      'Здарова! RETRO END 3.2 в деле. И на вопросы отвечу, и текст накидаю, и пример разрулю!'));
+bot(t('RETRO END 4.0 готов! В настройках ⚙ можно переключать «Каскад» (3 базы сразу) и «Википедию».',
+      'Здарова! RETRO END 4.0 в деле. В ⚙ можешь выбирать «Каскад» или «Википедию» — теперь ответы максимально чёткие!'));
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RETRO END 7.1</title>
+<title>RETRO END 8.0</title>
 <style>
 :root{--bg:#06060c;--p:rgba(15,17,30,.92);--c1:#00f3ff;--c2:#ff007f;--t:#e2e8f0}
 body.m{--c1:#00ff66;--c2:#00b8ff}body.u{--c1:#c084fc;--c2:#f43f5e}body.r{--c1:#ff2a2a;--c2:#ff9e00}body.g{--c1:#ffd700;--c2:#00f3ff}
@@ -32,7 +32,10 @@ body.pat .mode,body.hum .mode{background:var(--c1);color:#000;box-shadow:0 0 9px
 .um{align-self:flex-end;background:rgba(0,243,255,.14);border:1px solid var(--c1);border-bottom-right-radius:3px;color:#fff}
 body.pat .um{background:rgba(255,158,0,.17)}body.hum .um{background:rgba(56,189,248,.16)}
 .bm{align-self:flex-start;background:var(--p);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--c2);border-bottom-left-radius:3px}
-.lbl{font-size:.65rem;font-weight:700;color:var(--c1);margin-bottom:3px;display:block}
+.bh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.lbl{font-size:.65rem;font-weight:700;color:var(--c1);letter-spacing:.5px}
+.spk{background:rgba(255,255,255,.08);border:1px solid var(--c1);color:var(--c1);padding:2px 7px;border-radius:10px;font-size:.72rem}
+.spk.on{background:var(--c1);color:#000}
 .cw{margin-top:7px;background:#030408;border:1px solid var(--c1);border-radius:9px;overflow:hidden}
 .ct{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.06);padding:4px 9px;font-size:.7rem;color:var(--c1)}
 .cp{background:var(--c1);color:#000;border:none;padding:2px 8px;border-radius:7px;font-size:.68rem}
@@ -70,44 +73,33 @@ input:focus{border-color:var(--c1)}
 </div>
 <div id="chat"></div>
 <div class="bar">
+  <button class="chip" onclick="q('игра угадай число')">🎮 Угадай число</button>
   <button class="chip" onclick="q('свой ии на python')">Свой ИИ (Python)</button>
   <button class="chip" onclick="q('/help')">Команды</button>
   <button class="chip" onclick="q('пиривет как дила')">Тест опечаток</button>
-  <button class="chip" onclick="q('Что такое квантовый компьютер?')">Что такое...</button>
   <button class="chip" onclick="q('15% от 4200 + sqrt(256)')">Пример</button>
 </div>
 <div class="inp">
-  <input id="in" placeholder="Пиши даже с опечатками..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
+  <input id="in" placeholder="Пиши вопрос, число или команду..." autocomplete="off" onkeydown="if(event.key==='Enter')send()">
   <button id="send" onclick="send()">➤</button>
 </div>
 <script>
 let mode=localStorage.getItem('re_m')||'ai',th=localStorage.getItem('re_t')||'',src=localStorage.getItem('re_s')||'cascade';
-let mem=JSON.parse(localStorage.getItem('re_mem')||'{}'),jsonDb=[];
+let mem=JSON.parse(localStorage.getItem('re_mem')||'{}'),jsonDb=[],game=null;
 const $=id=>document.getElementById(id),chat=$('chat'),inp=$('in'),mBtn=$('mBtn'),set=$('set');
 const t=(a,p,h)=>mode==='pat'?p:mode==='hum'?h:a;
 fetch('brain.json').then(r=>r.json()).then(d=>{if(Array.isArray(d))jsonDb=d;}).catch(()=>{});
 
 const builtIn=[
-  {keys:['привет','здарова','хай','приветствую'],ai:'Привет! Я RETRO END 7.1. Чем помочь?',pat:'Здарова, братан! RETRO END 7.1 на связи. Чё разрулим?',hum:'Привет! Рад тебя видеть. Как день проходит?'},
-  {keys:['как дела','как ты','что нового','как жизнь'],ai:'Все системы работают стабильно и без сбоев.',pat:'Всё по красоте, процессор летает, неон горит. Сам как?',hum:'Да знаешь, отлично! Сижу вот, болтаю с тобой. У тебя как настроение?'},
-  {keys:['кто ты','что ты','о себе','что умеешь'],ai:'Я RETRO END 7.1: отвечаю на вопросы из встроенной базы, brain.json и энциклопедий, решаю примеры и пишу Python.',pat:'Я RETRO END 7.1 — твой цифровой бро. Шарю по всем базам, понимаю опечатки и пишу питон.',hum:'Если по-простому — я твой цифровой собеседник. Могу и по делу подсказать, и код накидать, и просто поболтать.'},
-  {keys:['кто тебя создал','создатель','разработчик','автор'],ai:'Меня разработал автор этого репозитория на GitHub с помощью HTML, CSS и JavaScript.',pat:'Меня собрал местный батя кода на GitHub и заправил неоном.',hum:'Меня создал владелец этого сайта! Собрал всё с нуля на чистом веб-стеке.'},
-  {keys:['скучно','нечего делать','чем заняться'],ai:'Могу предложить сложный пример, интересный факт или код игры на Python.',pat:'Давай замутим игру на питоне или посчитаем чё-нибудь жёсткое!',hum:'Понимаю... Давай сыграем в «выбери из двух» или я тебе идею для игры подкину?'},
-  {keys:['устал','грустно','плохо','тяжело'],ai:'Рекомендую сделать перерыв и немного отдохнуть от экрана.',pat:'Не кисни, братан, прорвёмся! Отдохни чутка и снова в бой.',hum:'Эй, ну ты чего... Иногда реально нужно выдохнуть, чайку заварить и отдохнуть полчаса. Всё наладится!'},
-  {keys:['geometry dash','геометри даш','демон'],ai:'Geometry Dash — ритм-платформер от RobTop со сложностями от Auto до Extreme Demon.',pat:'Geometry Dash — игра для стальных нервов. Главное в ритм попадать!',hum:'О, Geometry Dash! Обожаю эту игру за музыку, хотя нервов она сжигает знатно.'},
+  {keys:['привет','здарова','хай','приветствую'],ai:'Привет! Я RETRO END 8.0. Чем помочь?',pat:'Здарова, братан! RETRO END 8.0 на связи. Чё разрулим?',hum:'Привет! Рад тебя видеть. Как день проходит?'},
+  {keys:['как дела','как ты','что нового','как жизнь'],ai:'Все системы работают стабильно.',pat:'Всё по красоте, неон горит. Сам как?',hum:'Да отлично! Болтаю с тобой. У тебя как настроение?'},
+  {keys:['кто ты','что ты','о себе','что умеешь'],ai:'Я RETRO END 8.0: отвечаю на вопросы, озвучиваю ответы голосом 🔊, играю в «Угадай число» 🎮, решаю примеры и пишу Python.',pat:'Я RETRO END 8.0 — твой цифровой бро. Озвучиваю ответы 🔊, рублюсь в угадайку 🎮 и накидываю питон.',hum:'Я твой цифровой собеседник: могу поболтать, зачитать ответ вслух 🔊 и сыграть в «Угадай число» 🎮.'},
+  {keys:['кто тебя создал','создатель','разработчик','автор'],ai:'Меня разработал автор этого репозитория на GitHub с помощью HTML, CSS и JavaScript.',pat:'Меня собрал местный батя кода на GitHub и заправил неоном.',hum:'Меня создал владелец этого сайта с нуля на чистом веб-стеке.'},
+  {keys:['скучно','нечего делать','чем заняться'],ai:'Давай сыграем в «Угадай число»! Нажми кнопку 🎮 внизу.',pat:'Давай зарубимся в «Угадай число»! Жми 🎮 снизу.',hum:'Если скучно — давай сыграем в «Угадай число»! Нажми 🎮 внизу.'},
+  {keys:['устал','грустно','плохо','тяжело'],ai:'Рекомендую сделать перерыв и немного отдохнуть от экрана.',pat:'Не кисни, братан, прорвёмся! Отдохни чутка и снова в бой.',hum:'Эй, ну ты чего... Иногда нужно просто выдохнуть, чайку заварить и отдохнуть полчаса. Всё наладится!'},
+  {keys:['geometry dash','геометри даш','демон'],ai:'Geometry Dash — ритм-платформер от RobTop со сложностями от Auto до Extreme Demon.',pat:'Geometry Dash — игра для стальных нервов. Главное в ритм попадать!',hum:'Обожаю Geometry Dash за саундтреки, хотя нервов она сжигает знатно.'},
   {keys:['minecraft','майнкрафт','крипер','нотч'],ai:'Minecraft — песочница, созданная Маркусом Перссоном (Notch) в 2009 году.',pat:'Майнкрафт — легенда от Нотча 2009 года. Копаешь шахту, строишь хату — классика.',hum:'Майнкрафт — вечная классика! Вроде графика простая, а залипнуть можно на весь вечер.'},
-  {keys:['cs','кс','контр страйк','шутер'],ai:'Counter-Strike — культовый тактический шутер от Valve, вышедший в 1999 году.',pat:'КС — это святое, братан. Главное раскидку знать и на миду не подставляться.',hum:'Обожаю игры — отличный способ переключиться после тяжёлого дня.'},
   {keys:['космос','черная дыра','вселенная','галактика'],ai:'В Солнечной системе 8 планет, а чёрная дыра обладает гравитацией, не выпускающей даже свет.',pat:'Космос — штука серьёзная: планет 8, а чёрная дыра затягивает вообще всё подряд.',hum:'Космос вообще взрывает мозг, если задуматься о его масштабах!'},
-  {keys:['скорость света','физика','гравитация','эйнштейн'],ai:'Скорость света в вакууме — 299 792 458 м/с. Это предел скорости во Вселенной.',pat:'Свет летит почти 300 тысяч км/с — быстрее ничего во Вселенной нет.',hum:'Представь: свет от Солнца летит до Земли целых 8 минут!'},
-  {keys:['динозавры','древний мир','мамонты'],ai:'Динозавры жили на Земле более 160 млн лет и вымерли около 66 млн лет назад.',pat:'Динозавры правили планетой 160 лямов лет, пока сверху не прилетел здоровый астероид.',hum:'Всегда поражало, что динозавры жили в десятки раз дольше, чем существует человечество.'},
-  {keys:['мозг','нейроны','сердце'],ai:'Мозг человека содержит ~86 млрд нейронов, а сердце перекачивает ~7 000 литров крови в сутки.',pat:'В башке 86 млрд нейронов, а мотор за сутки гоняет 7 тысяч литров крови.',hum:'Наш мозг работает мощнее любого суперкомпьютера, а энергии тратит как лампочка.'},
-  {keys:['программирование','разработка','айти'],ai:'Программирование — создание программ на языках Python, JavaScript, C++ и других.',pat:'Айтишка — тема ровная: пишешь код, создаёшь свои сайты и игры с нуля.',hum:'Программирование похоже на магию — пишешь текст, и на экране оживает целый мир.'},
-  {keys:['github','гитхаб','репозиторий'],ai:'GitHub — платформа для хранения кода, а GitHub Pages бесплатно публикует сайты.',pat:'Гитхаб — золотая тема: залил index.html, врубил Pages — и сайт бесплатно в сети.',hum:'GitHub очень выручает, когда нужно быстро выложить свой проект в интернет.'},
-  {keys:['музыка','песни','фонк'],ai:'Музыка активирует зоны мозга, отвечающие за эмоции, память и ритм.',pat:'Без годного музла никуда — под бодрый фонк и код пишется быстрее.',hum:'Правильный трек в наушниках может за секунду поднять настроение!'},
-  {keys:['еда','голоден','пицца','шаурма'],ai:'Сбалансированное питание даёт организму белки, жиры, углеводы и энергию.',pat:'Если проголодался — бери сочную шаурму или пиццу, на голодный желудок дела не делаются.',hum:'Ой, не напоминай про еду, у самого бы слюнки потекли! Сходи перекуси.'},
-  {keys:['сон','спать','не спится'],ai:'Взрослому человеку рекомендуется спать 7–9 часов в сутки для восстановления сил.',pat:'Режим сна нарушать не стоит, иначе завтра голова варить не будет.',hum:'Знакомо, ночью вечно приходят лучшие идеи, но выспаться всё равно нужно!'},
-  {keys:['россия','москва','санкт-петербург'],ai:'Россия — крупнейшая страна мира (17,1 млн км²), охватывающая 11 часовых поясов.',pat:'Россия — самая огромная страна на планете, от Калининграда до Камчатки 11 часовых поясов.',hum:'Представь: в Калининграде ещё завтракают, а на Камчатке уже глубокий вечер!'},
-  {keys:['япония','токио','аниме'],ai:'Япония — островное государство в Восточной Азии, известное технологиями и культурой аниме.',pat:'Япония — киберпанк наяву: скоростные поезда, роботы и неон на улицах.',hum:'Очень хотел бы прогуляться по ночному Токио — там неон прямо как на нашем сайте!'},
   {keys:['шутка','анекдот','рассмеши'],ai:'Программист ставит на ночь два стакана: с водой — если захочет пить, и пустой — если не захочет.',pat:'Заходит бесконечное число математиков в бар: первый просит кружку, второй полкружки, третий четверть... Бармен наливает две и говорит: «Знаю я вас».',hum:'Почему программисты путают Хэллоуин и Рождество? Потому что 31 OCT это 25 DEC!'},
   {keys:['спасибо','благодарю','красава'],ai:'Всегда пожалуйста! Обращайся.',pat:'От души, братан! Всегда на связи.',hum:'Да не за что вообще! Обращайся в любое время.'}
 ];
@@ -157,10 +149,8 @@ const customAI=[
 
 const py=[
   {k:['свой ии','нейросет','создай'],n:'Игра «Создай свою нейросеть»',c:customAI},
-  {k:['угадай','игр'],n:'Игра «Угадай число»',c:'import random\ns=random.randint(1,100)\nwhile 1:\n g=int(input("Число (1-100): "))\n print("Больше!" if g<s else "Меньше!" if g>s else "Победа!")\n if g==s:break'},
   {k:['калькулятор','счита'],n:'Калькулятор',c:'a,op,b=float(input("a: ")),input("+-*/: "),float(input("b: "))\nprint(eval(f"{a}{op}{b}") if op in "+-*/" and not(op=="/" and b==0) else "Ошибка")'},
   {k:['парол','генератор'],n:'Генератор паролей',c:'import random,string\nc=string.ascii_letters+string.digits+"!@#$%"\nprint("".join(random.choice(c) for _ in range(int(input("Длина: ")))))'},
-  {k:['красн','цвет','текст'],n:'Красный текст',c:'print("\\033[91mКрасный текст!\\033[0m")'},
   {k:['таймер','секунд'],n:'Таймер',c:'import time\nfor i in range(int(input("Сек: ")),0,-1):print(i);time.sleep(1)\nprint("Стоп!")'}
 ];
 
@@ -170,50 +160,45 @@ const tx=[
 ];
 
 function sim(a,b){
-  if(a===b)return 1;
-  if(a.length<2||b.length<2)return 0;
+  if(a===b)return 1;if(a.length<2||b.length<2)return 0;
   const bg=s=>{const r=[];for(let i=0;i<s.length-1;i++)r.push(s.slice(i,i+2));return r;};
-  const x=bg(a),y=bg(b);let hit=0;
-  for(const i of x){const idx=y.indexOf(i);if(idx>-1){hit++;y.splice(idx,1);}}
-  return(2*hit)/(x.length+y.length+hit);
+  const x=bg(a),y=bg(b);let h=0;
+  for(const i of x){const idx=y.indexOf(i);if(idx>-1){h++;y.splice(idx,1);}}
+  return(2*h)/(x.length+y.length+h);
 }
-
-function scoreMatch(input,keys){
-  const clean=input.toLowerCase().replace(/[^а-яa-z0-9\s-]/g,' ').trim();
-  const words=clean.split(/\s+/).filter(Boolean);
+function scoreMatch(inp,keys){
+  const cl=inp.toLowerCase().replace(/[^а-яa-z0-9\s-]/g,' ').trim(),ws=cl.split(/\s+/).filter(Boolean);
   let best=0;
   for(const k of keys){
     const kw=k.toLowerCase().trim();
-    if(kw.includes(' ')){
-      if(clean.includes(kw))best=Math.max(best,1);
-      else{const sc=sim(clean,kw);if(sc>=0.78)best=Math.max(best,sc);}
-    }else{
-      for(const w of words){
-        if(w===kw)best=Math.max(best,1);
-        else if(w.length>=4&&kw.length>=4){
-          const sc=sim(w,kw);
-          if(sc>=0.78)best=Math.max(best,sc);
-        }
-      }
-    }
+    if(kw.includes(' ')){if(cl.includes(kw))best=Math.max(best,1);else{const sc=sim(cl,kw);if(sc>=0.78)best=Math.max(best,sc);}}
+    else for(const w of ws){if(w===kw)best=Math.max(best,1);else if(w.length>=4&&kw.length>=4){const sc=sim(w,kw);if(sc>=0.78)best=Math.max(best,sc);}}
   }
   return best;
 }
+
 function sync(){
   document.body.className=[th,mode==='pat'?'pat':mode==='hum'?'hum':''].filter(Boolean).join(' ');
   mBtn.textContent=mode==='pat'?'Стиль: Пацан':mode==='hum'?'Стиль: Человек':'Стиль: ИИ';
   $('srcCasc').classList.toggle('act',src==='cascade');
   $('srcWiki').classList.toggle('act',src==='wiki');
-  inp.placeholder=t('Пиши даже с опечатками...','Чё надо, братан? Пиши как есть...','Напиши что-нибудь, поболтаем...');
+  inp.placeholder=game?t('Введи число 1–100 (или «стоп»)...','Кидай число 1–100 (или «стоп»)...','Введи число 1–100 (или «стоп»)...'):t('Пиши вопрос, число или команду...','Чё надо, братан? Пиши...','Напиши что-нибудь, поболтаем...');
 }
 function setTh(x){th=x;localStorage.setItem('re_t',x);sync();}
-function setSrc(x){src=x;localStorage.setItem('re_s',x);sync();bot(t('База: '+(x==='cascade'?'Каскад':'Википедия'),'Переключил базу на '+(x==='cascade'?'Каскад':'Википедию'),'Окей, теперь ищу через '+(x==='cascade'?'Каскад':'Википедию')));}
-function togMode(){
-  mode=mode==='ai'?'pat':mode==='pat'?'hum':'ai';
-  localStorage.setItem('re_m',mode);sync();
-  bot(t('Включён режим ИИ.','Опа, режим «Пацан» в деле!','Включил режим «Человек»! О чём поболтаем?'));
-}
+function setSrc(x){src=x;localStorage.setItem('re_s',x);sync();bot(t('База: '+(x==='cascade'?'Каскад':'Википедия'),'База: '+(x==='cascade'?'Каскад':'Википедия'),'Теперь ищу через '+(x==='cascade'?'Каскад':'Википедию')));}
+function togMode(){mode=mode==='ai'?'pat':mode==='pat'?'hum':'ai';localStorage.setItem('re_m',mode);sync();bot(t('Включён режим ИИ.','Опа, режим «Пацан» в деле!','Включил режим «Человек»!'));}
 
+function speak(btn){
+  const txt=btn.parentElement.nextElementSibling.textContent;
+  if(!('speechSynthesis' in window))return;
+  if(btn.classList.contains('on')){speechSynthesis.cancel();btn.classList.remove('on');return;}
+  speechSynthesis.cancel();
+  document.querySelectorAll('.spk.on').forEach(b=>b.classList.remove('on'));
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='ru-RU';u.pitch=mode==='pat'?0.8:mode==='hum'?1.08:1.0;u.rate=mode==='pat'?1.05:1.0;
+  btn.classList.add('on');u.onend=u.onerror=()=>btn.classList.remove('on');
+  speechSynthesis.speak(u);
+}
 function math(raw){
   let s=raw.toLowerCase().replace(/,/g,'.').replace(/×|х/g,'*').replace(/÷|:/g,'/').replace(/\^/g,'**')
     .replace(/(\d+(?:\.\d+)?)\s*%\s*от\s*(\d+(?:\.\d+)?)/g,'($2*$1/100)')
@@ -227,117 +212,83 @@ function math(raw){
 }
 
 const cleanQ=q=>q.replace(/[?!.,«»"']/g,'').replace(/^(подскажи|скажи|ответь|пожалуйста|объясни|расскажи про|расскажи о|дай определение|значение слова|что значит|кто такой|кто такая|кто такие|что такое|что означает|где находится|в каком году)\s+/i,'').replace(/\s+/g,' ').trim();
-
-async function api(dom,params){
-  const r=await fetch(['https://',dom,'/w/api.php?'].join('')+params+'&format=json&origin=*');
-  return r.json();
-}
-async function getWiki(q){
-  const d=await api('ru.wikipedia.org','action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3');
-  const p=d.query&&Object.values(d.query.pages).at(0);
-  return p&&p.extract&&p.extract.length>15?p.extract.trim():null;
-}
-async function getWD(q){
-  const d=await api('www.wikidata.org','action=wbsearchentities&search='+encodeURIComponent(q)+'&language=ru&limit=1');
-  const item=d.search&&d.search.at(0);
-  return item&&item.description?item.label+' — '+item.description+'.':null;
-}
-async function getWT(q){
-  const d=await api('ru.wiktionary.org','action=query&titles='+encodeURIComponent(q.split(' ').at(0).toLowerCase())+'&prop=extracts&explaintext=1&exsentences=3');
-  const p=d.query&&Object.values(d.query.pages).at(0);
-  return p&&p.extract&&p.extract.length>15?p.extract.replace(/===.*?===/g,'').replace(/\n+/g,' ').trim():null;
-}
+async function api(dom,p){const r=await fetch(['https://',dom,'/w/api.php?'].join('')+p+'&format=json&origin=*');return r.json();}
+async function getWiki(q){const d=await api('ru.wikipedia.org','action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1&exsentences=3');const p=d.query&&Object.values(d.query.pages).at(0);return p&&p.extract&&p.extract.length>15?p.extract.trim():null;}
+async function getWD(q){const d=await api('www.wikidata.org','action=wbsearchentities&search='+encodeURIComponent(q)+'&language=ru&limit=1');const i=d.search&&d.search.at(0);return i&&i.description?i.label+' — '+i.description+'.':null;}
+async function getWT(q){const d=await api('ru.wiktionary.org','action=query&titles='+encodeURIComponent(q.split(' ').at(0).toLowerCase())+'&prop=extracts&explaintext=1&exsentences=3');const p=d.query&&Object.values(d.query.pages).at(0);return p&&p.extract&&p.extract.length>15?p.extract.replace(/===.*?===/g,'').replace(/\n+/g,' ').trim():null;}
 
 async function search(raw){
-  const q=cleanQ(raw);
-  if(q.length<2)return null;
+  const q=cleanQ(raw);if(q.length<2)return null;
   try{
     if(src==='wiki')return await getWiki(q);
     if(/значение слова|что значит/i.test(raw)){const wt=await getWT(q);if(wt)return wt;}
     const [wd,wk]=await Promise.all([getWD(q),getWiki(q)]);
     if(wk&&wd&&!wk.toLowerCase().includes((wd.split('—').at(1)||'###').trim().toLowerCase()))return wd+'\n'+wk;
     return wk||wd||await getWT(q);
-  }catch{}
-  return null;
+  }catch{}return null;
 }
 
 async function reply(raw){
   const s=raw.trim().toLowerCase();
+  if(game){
+    if(s==='стоп'||s==='выход'||s==='/stop'){const a=game.n;game=null;sync();return{t:t('Игра остановлена. Было загадано '+a+'.','Тормозим игру. Я загадал '+a+'.','Заканчиваем игру! Было загадано '+a+'.')};}
+    const g=parseInt(s,10);
+    if(isNaN(g)||g<1||g>100)return{t:t('Введите число от 1 до 100 (или «стоп»).','Братан, введи число от 1 до 100 (или «стоп»).','Напиши число от 1 до 100, или «стоп»!')};
+    game.tries++;
+    if(g===game.n){const tr=game.tries;game=null;sync();return{t:t('Поздравляю! Вы угадали число '+g+' за '+tr+' попыток!','Красава! Чётко в цель — число '+g+' с '+tr+' попытки!','В точку! Это число '+g+', угадал за '+tr+' попыток!')};}
+    return g<game.n
+      ?{t:t('Моё число БОЛЬШЕ '+g+' (попытка №'+game.tries+').','Неа, моё число БОЛЬШЕ '+g+'. Давай ещё!','Холодно, число больше '+g+'. Попробуй ещё!')}
+      :{t:t('Моё число МЕНЬШЕ '+g+' (попытка №'+game.tries+').','Перебор, моё число МЕНЬШЕ '+g+'.','Многовато, число меньше '+g+'. Давай ещё!')};
+  }
+  if(s.includes('угадай число')||s==='игра'||s==='/game'){
+    game={n:Math.floor(Math.random()*100)+1,tries:0};sync();
+    return{t:t('Игра началась! Я загадал число от 1 до 100. Угадайте!','Погнали! Загадал число от 1 до 100. Угадывай, братан!','Давай сыграем! Я загадал число от 1 до 100. Пиши вариант!')};
+  }
   if(s.startsWith('запомни:')||s.startsWith('учи:')){
     const b=raw.slice(raw.indexOf(':')+1).split('=');
     if(b.length>=2){
       const k=b.at(0).replace(/^(вопрос|фраза)\s*/i,'').replace(/["'«»]/g,'').trim().toLowerCase();
       const v=b.slice(1).join('=').replace(/^(ответ)\s*/i,'').replace(/["'«»]/g,'').trim();
       mem[k]=v;localStorage.setItem('re_mem',JSON.stringify(mem));
-      return{t:t('Запомнил! На «'+k+'» отвечу: «'+v+'».','Записал в память, братан: «'+k+'» = «'+v+'».','Окей, запомнил! На «'+k+'» теперь буду отвечать «'+v+'».')};
+      return{t:t('Запомнил! На «'+k+'» отвечу: «'+v+'».','Записал в память: «'+k+'» = «'+v+'».','Окей, запомнил! На «'+k+'» отвечу «'+v+'».')};
     }
     return{t:t('Формат: запомни: вопрос = ответ','Пиши так: запомни: вопрос = ответ','Напиши так: запомни: вопрос = ответ')};
   }
-  for(const k in mem)if(scoreMatch(s,[k])>=0.78)return{t:t(mem[k],'Ты сам мне это задвигал, братан: '+mem[k],'Ага, я помню, ты говорил об этом: '+mem[k])};
-
+  for(const k in mem)if(scoreMatch(s,[k])>=0.78)return{t:t(mem[k],'Ты сам мне это задвигал, братан: '+mem[k],'Ага, помню, ты говорил об этом: '+mem[k])};
   if(s==='/help'||scoreMatch(s,['команды','помощь'])>=0.85)
-    return{t:t('RETRO END 7.1:\n• Встроенная база + внешний brain.json + точные опечатки\n• «свой ии на python» — код игры про нейросеть\n• Режим «Каскад» (в ⚙): поиск по 3 базам\n• Обучение: «запомни: фраза = ответ»',
-               'Чё умею:\n• Встроенная база + brain.json + понимание опечаток\n• «свой ии на python» — код игры про нейросеть\n• «Каскад» (в ⚙): поиск по 3 базам\n• Запоминаю фразы через «запомни: фраза = ответ»',
-               'Смотри, что умею:\n• Знаю кучу тем из встроенной базы и brain.json, понимаю опечатки\n• Могу поболтать в стиле «Человек», «Пацан» или «ИИ»\n• Напиши «свой ии на python» — скину код игры')};
-
-  if(s.includes('свой ии')||((s.includes('python')||s.includes('питон'))&&(s.includes('код')||s.includes('напиши')||s.includes('игр')||s.includes('калькулятор')||s.includes('парол')||s.includes('таймер')))){
-    let bestPy=py.at(0),bestSc=0;
-    for(const item of py){const sc=scoreMatch(s,item.k);if(sc>bestSc){bestSc=sc;bestPy=item;}}
-    return{t:t('Готово ('+bestPy.n+'):','Держи чёткий код ('+bestPy.n+'), жми «Копировать»:','Вот рабочий код ('+bestPy.n+') — жми «Копировать»:'),c:bestPy.c};
+    return{t:t('RETRO END 8.0:\n• Кнопка 🔊 у ответа — озвучка голосом\n• «игра угадай число» — мини-игра в чате\n• «свой ии на python» — код игры про нейросеть\n• Обучение: «запомни: фраза = ответ»',
+               'Чё умею:\n• Жми 🔊 у ответа — зачитаю вслух\n• «игра угадай число» — угадайка в чате\n• «свой ии на python» — код игры\n• Запоминаю фразы через «запомни: фраза = ответ»',
+               'Смотри, что умею:\n• Нажми 🔊 в углу ответа для озвучки голосом\n• Можем сыграть в «Угадай число» прямо в чате\n• Напиши «свой ии на python» — скину код игры')};
+  if(s.includes('свой ии')||((s.includes('python')||s.includes('питон'))&&(s.includes('код')||s.includes('напиши')||s.includes('калькулятор')||s.includes('парол')||s.includes('таймер')))){
+    let bp=py.at(0),bs=0;for(const x of py){const sc=scoreMatch(s,x.k);if(sc>bs){bs=sc;bp=x;}}
+    return{t:t('Готово ('+bp.n+'):','Держи код ('+bp.n+'), жми «Копировать»:','Вот рабочий код ('+bp.n+'):'),c:bp.c};
   }
   if(/^(напиши|сочини|придумай)\s+(любой\s+)?(текст|историю)/i.test(s)){
     const p=tx.at(Math.floor(Math.random()*tx.length));
-    return{t:t('Вот текст:\n\n«'+p.a+'»','Держи чёткий текст, братан:\n\n«'+p.p+'»','Смотри, вот такой текст пришёл в голову:\n\n«'+p.h+'»')};
+    return{t:t('Вот текст:\n\n«'+p.a+'»','Держи текст, братан:\n\n«'+p.p+'»','Вот такой текст пришёл в голову:\n\n«'+p.h+'»')};
   }
   if(scoreMatch(s,['время','который час','дата'])>=0.85){
     const d=new Date(),tm=d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}),dt=d.toLocaleDateString('ru-RU');
-    return{t:t('Сейчас '+tm+', дата: '+dt+'.','На котлах '+tm+', на календаре '+dt+'.','Сейчас '+tm+', сегодня '+dt+'. Куда-то спешишь?')};
+    return{t:t('Сейчас '+tm+', дата: '+dt+'.','На котлах '+tm+', на календаре '+dt+'.','Сейчас '+tm+', сегодня '+dt+'.')};
   }
-  const mr=math(raw);
-  if(mr!==null)return{t:t('Ответ: '+mr,'Прикинул, братан. Ответ чёткий: '+mr,'Так, сейчас посчитаю... Получается ровно '+mr+'!')};
-
-  const allDb=[...jsonDb,...builtIn];
-  let bestItem=null,maxScore=0;
-  for(const item of allDb){
-    if(item&&item.keys){
-      const sc=scoreMatch(s,item.keys);
-      if(sc>maxScore){maxScore=sc;bestItem=item;}
-    }
-  }
-  if(bestItem&&maxScore>=0.78)return{t:t(bestItem.ai,bestItem.pat,bestItem.hum)};
-
-  if(s.includes(' или ')){
-    const p=raw.replace(/\?/g,'').split(/\s+или\s+/i);
-    if(p.length>=2){
-      const ch=p.at(Math.floor(Math.random()*p.length)).trim();
-      return{t:t('Я бы выбрал: «'+ch+'».','По-братски бери «'+ch+'» — не прогадаешь.','Честно говоря, мне больше нравится вариант «'+ch+'».')};
-    }
-  }
-  const ans=await search(raw);
-  if(ans)return{t:t(ans,'Расклад такой, братан:\n'+ans,'Слушай, вот что удалось найти по этой теме:\n'+ans+'\n\nПонятно объяснил?')};
-
-  return{t:t('Точного ответа по «'+raw+'» не нашлось. Научите меня: «запомни: фраза = ответ».',
-             'По теме «'+raw+'» даже в базах тишина, братан. Научи меня: «запомни: фраза = ответ».',
-             'Слушай, честно скажу — про «'+raw+'» я пока не в курсе. Напиши «запомни: '+raw.toLowerCase()+' = твой ответ», и я запомню!')};
+  const mr=math(raw);if(mr!==null)return{t:t('Ответ: '+mr,'Прикинул, братан. Ответ чёткий: '+mr,'Получается ровно '+mr+'!')};
+  let bi=null,ms=0;for(const x of [...jsonDb,...builtIn])if(x&&x.keys){const sc=scoreMatch(s,x.keys);if(sc>ms){ms=sc;bi=x;}}
+  if(bi&&ms>=0.78)return{t:t(bi.ai,bi.pat,bi.hum)};
+  if(s.includes(' или ')){const p=raw.replace(/\?/g,'').split(/\s+или\s+/i);if(p.length>=2){const ch=p.at(Math.floor(Math.random()*p.length)).trim();return{t:t('Я бы выбрал: «'+ch+'».','По-братски бери «'+ch+'».','Мне больше нравится «'+ch+'».')};}}
+  const ans=await search(raw);if(ans)return{t:t(ans,'Расклад такой, братан:\n'+ans,'Вот что удалось найти:\n'+ans)};
+  return{t:t('Точного ответа по «'+raw+'» не нашлось. Научите меня: «запомни: фраза = ответ».','По теме «'+raw+'» тишина. Научи: «запомни: фраза = ответ».','Про «'+raw+'» я пока не в курсе. Напиши «запомни: '+raw.toLowerCase()+' = твой ответ»!')};
 }
 
 function cp(b){navigator.clipboard.writeText(b.parentElement.nextElementSibling.textContent);b.textContent='Скопировано!';setTimeout(()=>b.textContent='Копировать',1400);}
-
 function add(o,u){
-  const d=document.createElement('div');
-  d.className='msg '+(u?'um':'bm');
+  const d=document.createElement('div');d.className='msg '+(u?'um':'bm');
   if(u){d.textContent=o;chat.appendChild(d);}
   else{
-    d.innerHTML='<span class="lbl">'+t('RETRO END // AI','RETRO END // ПАЦАН','RETRO END // ЧЕЛОВЕК')+'</span><div style="white-space:pre-line"></div>';
-    chat.appendChild(d);
-    const box=d.children.item(1);let i=0;
+    d.innerHTML='<div class="bh"><span class="lbl">'+t('RETRO END // AI','RETRO END // ПАЦАН','RETRO END // ЧЕЛОВЕК')+'</span><button class="spk" onclick="speak(this)">🔊</button></div><div style="white-space:pre-line"></div>';
+    chat.appendChild(d);const box=d.children.item(1);let i=0;
     const tp=()=>{
       if(i<o.t.length){box.textContent+=o.t[i++];chat.scrollTop=chat.scrollHeight;setTimeout(tp,8);}
-      else if(o.c){
-        const w=document.createElement('div');w.className='cw';
-        w.innerHTML='<div class="ct"><span>PYTHON</span><button class="cp" onclick="cp(this)">Копировать</button></div><pre></pre>';
-        w.querySelector('pre').textContent=o.c;d.appendChild(w);chat.scrollTop=chat.scrollHeight;
-      }
+      else if(o.c){const w=document.createElement('div');w.className='cw';w.innerHTML='<div class="ct"><span>PYTHON</span><button class="cp" onclick="cp(this)">Копировать</button></div><pre></pre>';w.querySelector('pre').textContent=o.c;d.appendChild(w);chat.scrollTop=chat.scrollHeight;}
     };tp();
   }
   chat.scrollTop=chat.scrollHeight;
@@ -345,12 +296,12 @@ function add(o,u){
 const bot=txt=>add({t:txt},0);
 async function send(){const v=inp.value.trim();if(!v)return;add(v,1);inp.value='';add(await reply(v),0);}
 const q=c=>{inp.value=c;send();};
-function clr(){chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.','Очистил переписку!'));}
+function clr(){speechSynthesis.cancel();game=null;sync();chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.','Очистил переписку!'));}
 
 sync();
-bot(t('RETRO END 7.1 готов! Все баги с копированием устранены.',
-      'Здарова! RETRO END 7.1 в деле. Починил код — теперь всё летает ровно!',
-      'Привет! Это RETRO END 7.1. Всё обновил, теперь отвечаю точно и без сбоев!'));
+bot(t('RETRO END 8.0 готов! Добавлена озвучка ответов 🔊 и игра «Угадай число» 🎮.',
+      'Здарова! RETRO END 8.0 в деле. Теперь могу озвучивать ответы 🔊 и рубиться в «Угадай число» 🎮!',
+      'Привет! Это RETRO END 8.0. Нажимай 🔊 рядом с ответом для озвучки или 🎮 для игры!'));
 </script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>RETRO END 6.0</title>
+<title>RETRO END 6.1</title>
 <style>
 :root{--bg:#06060c;--p:rgba(15,17,30,.92);--c1:#00f3ff;--c2:#ff007f;--t:#e2e8f0}
 body.m{--c1:#00ff66;--c2:#00b8ff}body.u{--c1:#c084fc;--c2:#f43f5e}body.r{--c1:#ff2a2a;--c2:#ff9e00}body.g{--c1:#ffd700;--c2:#00f3ff}
@@ -86,9 +86,51 @@ let mem=JSON.parse(localStorage.getItem('re_mem')||'{}'),jsonDb=[];
 const $=id=>document.getElementById(id),chat=$('chat'),inp=$('in'),mBtn=$('mBtn'),set=$('set');
 const t=(a,p,h)=>mode==='pat'?p:mode==='hum'?h:a;
 
-fetch('brain.json').then(r=>r.json()).then(d=>{jsonDb=d;}).catch(()=>{});
+fetch('brain.json').then(r=>r.json()).then(d=>{if(Array.isArray(d))jsonDb=d;}).catch(()=>{});
 
-const customAI='import json, os, random, difflib\n\nFILE_NAME = "ai_brain.json"\nC_RESET, C_CYAN, C_GREEN, C_YELLOW, C_RED, C_PURPLE = "\\033[0m", "\\033[96m", "\\033[92m", "\\033[93m", "\\033[91m", "\\033[95m"\n\ndef load_brain():\n    if os.path.exists(FILE_NAME):\n        try:\n            with open(FILE_NAME, "r", encoding="utf-8") as f: return json.load(f)\n        except Exception: pass\n    return {"name": "Нейросеть", "memory": {}}\n\ndef save_brain(data):\n    with open(FILE_NAME, "w", encoding="utf-8") as f: json.dump(data, f, ensure_ascii=False, indent=2)\n\ndef show_help():\n    print(f"\\n{C_YELLOW}--- СПРАВКА ПО КОМАНДАМ ---{C_RESET}")\n    for c, d in [("/help","меню"),("/name","имя ИИ"),("/teach","обучить"),("/gen","случайная фраза"),("/stats","статистика"),("/exit","выход")]:\n        print(f"{C_CYAN}{c:7}{C_RESET} - {d}")\n    print(f"{C_RED}/reset {C_RESET} - полный сброс\\n")\n\ndef generate_phrase(memory):\n    words = [w for ans_list in memory.values() for ans in ans_list for w in ans.split()]\n    if len(words) < 3: return None\n    return " ".join(random.sample(words, random.randint(2, min(7, len(words))))).capitalize()\n\ndef get_reply(memory, user_text):\n    if not memory: return None\n    if user_text in memory: return random.choice(memory[user_text])\n    m = difflib.get_close_matches(user_text, memory.keys(), n=1, cutoff=0.6)\n    return random.choice(memory[m[0]]) if m else None\n\ndef main():\n    os.system("")\n    brain = load_brain()\n    print(f"{C_PURPLE}{'='*34}\\n   ИГРА: СОЗДАЙ СВОЮ НЕЙРОСЕТЬ\\n{'='*34}{C_RESET}")\n    print(f"Активный ИИ: {C_GREEN}{brain[\'name\']}{C_RESET} | Введи {C_CYAN}/help{C_RESET}\\n")\n    while True:\n        try: raw_input = input(f"{C_CYAN}Ты:{C_RESET} ").strip()\n        except (KeyboardInterrupt, EOFError): break\n        if not raw_input: continue\n        cmd = raw_input.lower()\n        if cmd == "/exit": print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} До встречи!"); break\n        elif cmd == "/help": show_help()\n        elif cmd == "/name":\n            n = input(f"{C_YELLOW}Новое имя:{C_RESET} ").strip()\n            if n: brain["name"] = n; save_brain(brain); print(f"Теперь имя: {C_GREEN}{n}{C_RESET}\\n")\n        elif cmd == "/teach":\n            q = input(f"{C_YELLOW}Фраза:{C_RESET} ").strip().lower()\n            a = input(f"{C_YELLOW}Ответ:{C_RESET} ").strip()\n            if q and a:\n                brain["memory"].setdefault(q, [])\n                if a not in brain["memory"][q]: brain["memory"][q].append(a); save_brain(brain)\n                print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} Запомнил!\\n")\n        elif cmd == "/gen":\n            p = generate_phrase(brain["memory"])\n            print(f"{C_PURPLE}{brain[\'name\']}:{C_RESET} {p}\\n" if p else f"{C_RED}Мало слов в памяти!{C_RESET}\\n")\n        elif cmd == "/stats":\n            m = brain["memory"]\n            print(f"Тем: {len(m)} | Ответов: {sum(len(v) for v in m.values())} | Слов: {sum(len(a.split()) for v in m.values() for a in v)}\\n")\n        elif cmd == "/reset":\n            if input(f"{C_RED}Удалить всё? (да/нет):{C_RESET} ").strip().lower() == "да":\n                if os.path.exists(FILE_NAME): os.remove(FILE_NAME)\n                brain = {"name": "Нейросеть", "memory": {}}; print("Сброшено!\\n")\n        else:\n            r = get_reply(brain["memory"], cmd)\n            if r: print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} {r}\\n")\n            else:\n                g = generate_phrase(brain["memory"])\n                if g and random.random() < 0.5: print(f"{C_PURPLE}{brain[\'name\']}:{C_RESET} {g} {C_YELLOW}(сгенерировано){C_RESET}\\n")\n                else:\n                    print(f"{C_GREEN}{brain[\'name\']}:{C_RESET} Не знаю ответа.")\n                    if input(f"{C_YELLOW}Научить сейчас? (да/нет):{C_RESET} ").strip().lower() == "да":\n                        a = input(f"{C_YELLOW}Ответ:{C_RESET} ").strip()\n                        if a: brain["memory"][cmd] = [a]; save_brain(brain); print("Записал!\\n")\n\nif __name__ == "__main__": main()';
+const customAI=[
+  'import json, os, random, difflib',
+  'FILE = "ai_brain.json"',
+  'R, C, G, Y, RD, P = "\\033[0m", "\\033[96m", "\\033[92m", "\\033[93m", "\\033[91m", "\\033[95m"',
+  'def load():',
+  '    if os.path.exists(FILE):',
+  '        try: return json.load(open(FILE, encoding="utf-8"))',
+  '        except: pass',
+  '    return {"name": "Нейросеть", "mem": {}}',
+  'def save(d): json.dump(d, open(FILE, "w", encoding="utf-8"), ensure_ascii=False, indent=2)',
+  'def gen(m):',
+  '    w = [x for v in m.values() for a in v for x in a.split()]',
+  '    return " ".join(random.sample(w, random.randint(2, min(7, len(w))))).capitalize() if len(w)>=3 else None',
+  'def reply(m, txt):',
+  '    if txt in m: return random.choice(m[txt])',
+  '    k = difflib.get_close_matches(txt, m.keys(), n=1, cutoff=0.6)',
+  '    return random.choice(m[k[0]]) if k else None',
+  'os.system(""); b = load()',
+  'print(f"{P}=== ИГРА: СОЗДАЙ СВОЮ НЕЙРОСЕТЬ ==={R}\\nИИ: {G}{b[\'name\']}{R} | Команды: /help /name /teach /gen /stats /reset /exit")',
+  'while True:',
+  '    s = input(f"{C}Ты:{R} ").strip()',
+  '    if not s: continue',
+  '    c = s.lower()',
+  '    if c == "/exit": break',
+  '    elif c == "/help": print("/name - имя | /teach - учить | /gen - фраза | /stats - стата | /reset - сброс | /exit - выход")',
+  '    elif c == "/name": b["name"] = input("Новое имя: ").strip() or b["name"]; save(b)',
+  '    elif c == "/teach":',
+  '        q, a = input("Фраза: ").strip().lower(), input("Ответ: ").strip()',
+  '        if q and a: b["mem"].setdefault(q, []).append(a); save(b); print("Запомнил!")',
+  '    elif c == "/gen": print(gen(b["mem"]) or "Мало слов в памяти!")',
+  '    elif c == "/stats": print(f"Тем: {len(b[\'mem\'])} | Ответов: {sum(len(v) for v in b[\'mem\'].values())}")',
+  '    elif c == "/reset":',
+  '        if input("Сбросить? (да/нет): ").lower()=="да": b={"name":"Нейросеть","mem":{}}; save(b)',
+  '    else:',
+  '        r = reply(b["mem"], c)',
+  '        if r: print(f"{G}{b[\'name\']}:{R} {r}")',
+  '        else:',
+  '            g = gen(b["mem"])',
+  '            if g and random.random()<0.5: print(f"{P}{b[\'name\']}:{R} {g} {Y}(сгенерировано){R}")',
+  '            elif input("Не знаю. Научить? (да/нет): ").lower()=="да":',
+  '                a = input("Ответ: ").strip()',
+  '                if a: b["mem"][c]=[a]; save(b); print("Записал!")'
+].join('\n');
 
 const py=[
   [['свой ии','нейросет','создай'],'Игра «Создай свою нейросеть»',customAI],
@@ -201,7 +243,7 @@ async function reply(raw){
   for(const k in mem)if(fuzzyMatch(s,[k]))return{t:t(mem[k],'Ты сам мне это задвигал, братан: '+mem[k],'Ага, я помню, ты говорил об этом: '+mem[k])};
 
   if(s==='/help'||fuzzyMatch(s,['команды','помощь']))
-    return{t:t('RETRO END 6.0:\n• Отдельный словарь brain.json + понимание опечаток\n• «свой ии на python» — код игры про нейросеть\n• Режим «Каскад» (в ⚙): поиск по 3 базам\n• Обучение: «запомни: фраза = ответ»',
+    return{t:t('RETRO END 6.1:\n• Отдельный словарь brain.json + понимание опечаток\n• «свой ии на python» — код игры про нейросеть\n• Режим «Каскад» (в ⚙): поиск по 3 базам\n• Обучение: «запомни: фраза = ответ»',
                'Чё умею:\n• Читаю brain.json и понимаю опечатки\n• «свой ии на python» — код игры про нейросеть\n• «Каскад» (в ⚙): поиск по 3 базам\n• Запоминаю фразы через «запомни: фраза = ответ»',
                'Смотри, что умею:\n• Понимаю тебя даже с опечатками и беру ответы из brain.json\n• Могу поболтать в стиле «Человек», «Пацан» или «ИИ»\n• Напиши «свой ии на python» — скину код игры')};
 
@@ -221,7 +263,7 @@ async function reply(raw){
   if(mr!==null)return{t:t('Ответ: '+mr,'Прикинул, братан. Ответ чёткий: '+mr,'Так, сейчас посчитаю... Получается ровно '+mr+'!')};
 
   for(const item of jsonDb){
-    if(fuzzyMatch(s,item.keys))return{t:t(item.ai,item.pat,item.hum)};
+    if(item&&item.keys&&fuzzyMatch(s,item.keys))return{t:t(item.ai,item.pat,item.hum)};
   }
 
   if(s.includes(' или ')){
@@ -266,9 +308,9 @@ const q=c=>{inp.value=c;send();};
 function clr(){chat.innerHTML='';bot(t('Чат очищен.','Чат почистили, погнали заново.','Очистил переписку!'));}
 
 sync();
-bot(t('RETRO END 6.0 готов! Словарь brain.json подключён, опечатки распознаются.',
-      'Здарова! RETRO END 6.0 в деле. Словарь brain.json на месте, даже опечатки теперь понимаю!',
-      'Привет! Это RETRO END 6.0. Пиши как удобно — я теперь понимаю опечатки и беру ответы из отдельного словаря brain.json!'));
+bot(t('RETRO END 6.1 готов! Словарь brain.json подключён, опечатки распознаются.',
+      'Здарова! RETRO END 6.1 в деле. Словарь brain.json на месте, даже опечатки теперь понимаю!',
+      'Привет! Это RETRO END 6.1. Пиши как удобно — я теперь понимаю опечатки и беру ответы из отдельного словаря brain.json!'));
 </script>
 </body>
 </html>
